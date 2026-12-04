@@ -41,58 +41,68 @@ function generateSwagger(csdl: CSDL, config: Config): Swagger {
   return writeSwagger(validateReferences(definitions, config), config);
 }
 
-describe.each(['beta', 'v1.0'])('%s stable patch contracts', apiVersion => {
+describe.each([
+  ['beta', '1.0.0'], ['v1.0', '1.0.0'],
+  ['beta', '1.1.0-preview'], ['v1.0', '1.1.0-preview'],
+])('%s/%s corrected contracts', (apiVersion, extensionVersion) => {
   let csdl: CSDL;
   let config: Config;
   let swagger: Swagger;
 
   beforeAll(async () => {
-    config = new Config(apiVersion, '1.0.1');
+    config = new Config(apiVersion, extensionVersion);
     csdl = await parseXML(config.MetadataFilePath);
     swagger = generateSwagger(csdl, config);
   });
 
-  it('changes only the supported write guards and versioned documentation', () => {
-    const expected = generateSwagger(csdl, new Config(apiVersion, '1.0.0'));
-    for (const [entityName, properties] of Object.entries(readOnlyProperties)) {
-      for (const propertyName of properties) {
-        getDefinition(expected, entityName).properties[propertyName].readOnly = true;
-      }
-    }
-    for (const [entityName, entityConfig] of config.EntityTypes) {
-      for (const [propertyName, description] of Object.entries(entityConfig.PropertyDescriptions ?? {})) {
-        getDefinition(expected, entityName).properties[propertyName].description = description;
-      }
-    }
-
-    expect(swagger).toEqual(expected);
-    expect(JSON.parse(readFileSync(`output/microsoftgraph-${apiVersion}-1.0.1.json`, 'utf8')))
-      .toEqual(JSON.parse(JSON.stringify(swagger)));
-  });
-
-  it('publishes the same generated type graph with only the supported mutability corrections', () => {
-    const root = `../../generated/microsoftgraph/microsoft.graph/${apiVersion}`;
-    const baseline: SerializedType[] = JSON.parse(readFileSync(`${root}/1.0.0/types.json`, 'utf8'));
-    const published: SerializedType[] = JSON.parse(readFileSync(`${root}/1.0.1/types.json`, 'utf8'));
+  it('carries the real CSDL producer guards through both Swagger snapshots and serialized types', () => {
+    const output: Swagger = JSON.parse(readFileSync(`output/microsoftgraph-${apiVersion}-${extensionVersion}.json`, 'utf8'));
+    const releaseType = extensionVersion.endsWith('preview') ? 'preview' : 'official';
+    const specification: Swagger = JSON.parse(readFileSync(
+      `../../swagger/specification/microsoftgraph/resource-manager/microsoftgraph/${releaseType}/${apiVersion}/${extensionVersion}.json`, 'utf8',
+    ));
+    const types: SerializedType[] = JSON.parse(readFileSync(
+      `../../generated/microsoftgraph/microsoft.graph/${apiVersion}/${extensionVersion}/types.json`, 'utf8',
+    ));
     const objectNames: Record<string, string> = {
       'microsoft.graph.group': 'Microsoft.Graph/groups',
       'microsoft.graph.application': 'Microsoft.Graph/applications',
       'microsoft.graph.servicePrincipal': 'Microsoft.Graph/servicePrincipals',
     };
     for (const [entityName, properties] of Object.entries(readOnlyProperties)) {
-      const body = baseline.find(type => type.name === objectNames[entityName])!;
       for (const propertyName of properties) {
-        body.properties![propertyName].flags |= 2;
+        const produced = getDefinition(swagger, entityName).properties[propertyName];
+        expect(produced.readOnly).toBe(true);
+        expect(getDefinition(output, entityName).properties[propertyName].readOnly).toBe(produced.readOnly);
+        expect(getDefinition(specification, entityName).properties[propertyName].readOnly).toBe(produced.readOnly);
+        const property = types.find(type => type.name === objectNames[entityName])!.properties![propertyName];
+        expect(property.flags & 2).toBe(2);
+        expect(property.flags & 4).toBe(0);
       }
     }
-    for (const types of [baseline, published]) {
-      for (const type of types) {
-        for (const property of Object.values(type.properties ?? {})) {
-          delete property.description;
-        }
+    for (const [entityName, entityConfig] of config.EntityTypes) {
+      for (const [propertyName, description] of Object.entries(entityConfig.PropertyDescriptions ?? {})) {
+        expect(getDefinition(swagger, entityName).properties[propertyName].description).toBe(description);
+        expect(getDefinition(output, entityName).properties[propertyName].description).toBe(description);
+        expect(getDefinition(specification, entityName).properties[propertyName].description).toBe(description);
+        expect(types.find(type => type.name === objectNames[entityName])!.properties![propertyName].description)
+          .toBe(description);
       }
     }
-    expect(published).toEqual(baseline);
+  });
+
+  it('retains the version-specific relationship representation', () => {
+    const types: SerializedType[] = JSON.parse(readFileSync(
+      `../../generated/microsoftgraph/microsoft.graph/${apiVersion}/${extensionVersion}/types.json`, 'utf8',
+    ));
+    const member = types.find(type => type.name === 'MicrosoftGraphRelationshipMember');
+    if (extensionVersion === '1.1.0-preview') {
+      expect(Object.keys(member!.properties!)).toEqual([
+        'id', 'type', 'displayName', 'userPrincipalName', 'appId', 'uniqueName',
+      ]);
+    } else {
+      expect(member).toBeUndefined();
+    }
   });
 
   it('preserves readable values and writable or conditionally writable service-principal inputs', () => {
@@ -122,7 +132,7 @@ describe.each(['beta', 'v1.0'])('%s stable patch contracts', apiVersion => {
   });
 
   it('rejects a misspelled description override instead of silently publishing missing guidance', () => {
-    const invalidConfig = new Config(apiVersion, '1.0.1');
+    const invalidConfig = new Config(apiVersion, extensionVersion);
     invalidConfig.EntityTypes.get('microsoft.graph.group')!.PropertyDescriptions = {
       isManagementRestrictedd: 'Invalid override',
     };

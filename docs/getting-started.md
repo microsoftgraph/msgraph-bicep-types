@@ -2,9 +2,9 @@
 
 Go to [Bicep templates for Microsoft Graph](https://aka.ms/graphbicep).
 
-## Read-only authoring corrections in 1.0.1
+## Read-only authoring corrections in 1.0.0 and 1.1.0-preview
 
-The 1.0.1 type definitions correct ordinary resource-body writes for these properties in both the `v1.0` and `beta` API versions:
+The 1.0.0 and 1.1.0-preview type definitions correct ordinary resource-body writes for these properties in both the `v1.0` and `beta` API versions:
 
 | Resource | Read-only properties |
 |---|---|
@@ -12,7 +12,7 @@ The 1.0.1 type definitions correct ordinary resource-body writes for these prope
 | `Microsoft.Graph/applications` | `disabledByMicrosoftStatus`, `verifiedPublisher` |
 | `Microsoft.Graph/servicePrincipals` | `disabledByMicrosoftStatus` |
 
-These properties remain available for reads and outputs. Remove them from resource declarations when upgrading; read-only diagnostics can become build failures when warnings are treated as errors. Existing 1.0.0 type artifacts are unchanged. This corrects the authoring contract, not the underlying service behavior or permissions.
+These properties remain available for reads and outputs. Assignments produce read-only warnings with Bicep 0.48.1; builds still succeed, but custom gates that reject warnings can fail. Remove these assignments from resource declarations. This corrects the authoring contract, not the underlying service behavior or permissions, and preserves each version's existing relationship shapes. Updating these source artifacts does not replace already-published or cached extension packages.
 
 `isManagementRestricted` reflects restricted-management administrative-unit membership; it is not a switch for placing a group in an administrative unit. `serviceProvisioningErrors` is service-produced diagnostic state. See the [group contract](https://learn.microsoft.com/en-us/graph/api/resources/group?view=graph-rest-1.0) and the [confirmed provisioning-error annotation gap](https://github.com/microsoftgraph/msgraph-bicep-types/issues/257#issuecomment-3184478843).
 

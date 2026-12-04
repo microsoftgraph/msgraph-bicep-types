@@ -13,7 +13,7 @@
 * **defaultRedirectUri**: string: The default redirect URI. If specified and there's no explicit redirect URI in the sign-in request for SAML and OIDC flows, Microsoft Entra ID sends the token to this redirect URI. Microsoft Entra ID also sends the token to this default URI in SAML IdP-initiated single sign-on. The value must match one of the configured redirect URIs for the application.
 * **deletedDateTime**: string (ReadOnly): Date and time when this object was deleted. Always null when the object hasn't been deleted.
 * **description**: string: Free text field to provide a description of the application object to end users. The maximum allowed size is 1,024 characters.
-* **disabledByMicrosoftStatus**: string: Specifies whether Microsoft has disabled the registered application. Possible values are: null (default value), NotDisabled, and DisabledDueToViolationOfServicesAgreement (reasons may include suspicious, abusive, or malicious activity, or a violation of the Microsoft Services Agreement).
+* **disabledByMicrosoftStatus**: string (ReadOnly): Specifies whether Microsoft has disabled the registered application. Possible values are: null (default value), NotDisabled, and DisabledDueToViolationOfServicesAgreement (reasons may include suspicious, abusive, or malicious activity, or a violation of the Microsoft Services Agreement).
 * **displayName**: string (Required): The display name for the application. Maximum length is 256 characters.
 * **groupMembershipClaims**: string: Configures the groups claim issued in a user or OAuth 2.0 access token that the application expects. To set this attribute, use one of the following string values: None, SecurityGroup (for security groups and Microsoft Entra roles), All (this gets all security groups, distribution groups, and Microsoft Entra directory roles that the signed-in user is a member of).
 * **id**: string (ReadOnly): The unique identifier for an entity. Read-only.
@@ -42,7 +42,7 @@
 * **tokenEncryptionKeyId**: string {minLength: 36, maxLength: 36, pattern: "^[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$"}: Specifies the keyId of a public key from the keyCredentials collection. When configured, Microsoft Entra ID encrypts all the tokens it emits by using the key this property points to. The application code that receives the encrypted token must use the matching private key to decrypt the token before it can be used for the signed-in user.
 * **type**: 'Microsoft.Graph/applications' (ReadOnly, DeployTimeConstant): The resource type
 * **uniqueName**: string (Required, DeployTimeConstant, Identifier): The unique identifier that can be assigned to an application and used as an alternate key. Immutable.
-* **verifiedPublisher**: [MicrosoftGraphVerifiedPublisher](#microsoftgraphverifiedpublisher): Specifies the verified publisher of the application. For more information about how publisher verification helps support application security, trustworthiness, and compliance, see Publisher verification.
+* **verifiedPublisher**: [MicrosoftGraphVerifiedPublisher](#microsoftgraphverifiedpublisher) (ReadOnly): Specifies the verified publisher of the application. For more information about how publisher verification helps support application security, trustworthiness, and compliance, see Publisher verification.
 * **web**: [MicrosoftGraphWebApplication](#microsoftgraphwebapplication): Specifies settings for a web application.
 * **windows**: [MicrosoftGraphWindowsApplication](#microsoftgraphwindowsapplication): Specifies settings for apps running Microsoft Windows and published in the Microsoft Store or Xbox games store.
 
@@ -90,7 +90,7 @@
 * **id**: string (ReadOnly): The unique identifier for an entity. Read-only.
 * **infoCatalogs**: string[]: Identifies the info segments assigned to the group.
 * **isAssignableToRole**: bool: Indicates whether this group can be assigned to a Microsoft Entra role. Optional. This property can only be set while creating the group and is immutable. If set to true, the securityEnabled property must also be set to true,  visibility must be Hidden, and the group cannot be a dynamic group (that is, groupTypes can't contain DynamicMembership). Only callers with at least the Privileged Role Administrator role can set this property. The caller must also be assigned the RoleManagement.ReadWrite.Directory permission to set this property or update the membership of such groups. For more, see Using a group to manage Microsoft Entra role assignmentsUsing this feature requires a Microsoft Entra ID P1 license.
-* **isManagementRestricted**: bool (ReadOnly): Indicates whether the group is a member of a restricted management administrative unit. If not set, the default value is null and the default behavior is false. Read-only. To manage a group member of a restricted management administrative unit, the administrator or calling app must be assigned a Microsoft Entra role at the scope of the restricted management administrative unit.
+* **isManagementRestricted**: bool (ReadOnly): Indicates whether the group is a member of a restricted management administrative unit. Read-only. To manage a group member of a restricted management administrative unit, the administrator or calling app must be assigned a Microsoft Entra role at the scope of the restricted management administrative unit. See [restricted management administrative units](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/admin-units-restricted-management).
 * **mail**: string (ReadOnly): The SMTP address for the group, for example, 'serviceadmins@contoso.com'. Read-only.
 * **mailEnabled**: bool (Required): Specifies whether the group is mail-enabled. Required.
 * **mailNickname**: string (Required): The mail alias for the group, unique for Microsoft 365 groups in the organization. Maximum length is 64 characters. This property can contain only characters in the ASCII character set 0 - 127 except the following: @ () / [] ' ; : <> , SPACE.
@@ -114,7 +114,7 @@
 * **resourceProvisioningOptions**: string[]: Specifies the group resources that are associated with the Microsoft 365 group. The possible value is Team. For more information, see Microsoft 365 group behaviors and provisioning options.
 * **securityEnabled**: bool (Required): Specifies whether the group is a security group.
 * **securityIdentifier**: string (ReadOnly): Security identifier of the group, used in Windows scenarios. Read-only.
-* **serviceProvisioningErrors**: [MicrosoftGraphServiceProvisioningError](#microsoftgraphserviceprovisioningerror)[]: Errors published by a federated service describing a non-transient, service-specific error regarding the properties or link from a group object.
+* **serviceProvisioningErrors**: [MicrosoftGraphServiceProvisioningError](#microsoftgraphserviceprovisioningerror)[] (ReadOnly): Errors published by a federated service describing a non-transient, service-specific error regarding the properties or link from a group object.
 * **theme**: string: Specifies a Microsoft 365 group's color theme. Possible values are Teal, Purple, Green, Blue, Pink, Orange or Red.
 * **type**: 'Microsoft.Graph/groups' (ReadOnly, DeployTimeConstant): The resource type
 * **uniqueName**: string (Required, DeployTimeConstant, Identifier): The unique identifier that can be assigned to a group and used as an alternate key. Immutable.
@@ -133,6 +133,86 @@
 * **scope**: string: A space-separated list of the claim values for delegated permissions that should be included in access tokens for the resource application (the API). For example, openid User.Read GroupMember.Read.All. Each claim value should match the value field of one of the delegated permissions defined by the API, listed in the publishedPermissionScopes property of the resource service principal. Must not exceed 3850 characters in length.
 * **type**: 'Microsoft.Graph/oauth2PermissionGrants' (ReadOnly, DeployTimeConstant): The resource type
 
+## Resource Microsoft.Graph/resourcePolicyAssignments@beta
+* **Valid Scope(s)**: Unknown
+### Properties
+* **apiVersion**: 'beta' (ReadOnly, DeployTimeConstant): The resource api version
+* **assignedPolicy**: [MicrosoftGraphAssignedPolicyReference](#microsoftgraphassignedpolicyreference): The policy definition that is assigned.
+* **createdDateTime**: string (ReadOnly): Assignment creation date-time. Read-only.
+* **deletedDateTime**: string (ReadOnly): Assignment deletion date-time. Read-only.
+* **enforcementMode**: 'doNotEnforce' | 'enforce' | 'unknownFutureValue' | string: Controls whether the assignment's effect is applied. Possible values: doNotEnforce, enforce, unknownFutureValue. Defaults to 'doNotEnforce'.
+* **id**: string (ReadOnly): The unique identifier for an entity. Read-only.
+* **isEnabled**: bool: Enable or disable the assignment. Defaults to true if not set.
+* **lastModifiedDateTime**: string (ReadOnly): Assignment last modified date-time. Read-only.
+* **params**: any: Typed JSON parameter values, validated at ingestion against the definition's paramsSchema.
+* **scope**: string: The scope of the assignment. '/' for the tenant. Defaults to '/'.
+* **type**: 'Microsoft.Graph/resourcePolicyAssignments' (ReadOnly, DeployTimeConstant): The resource type
+* **uniqueName**: string (Required, DeployTimeConstant, Identifier): User-supplied but immutable name. Serves as the key and alternate key for upsert addressing.
+
+## Resource Microsoft.Graph/resourcePolicyBuiltInDefinitions@beta (ReadOnly)
+* **Valid Scope(s)**: Unknown
+### Properties
+* **apiVersion**: 'beta' (ReadOnly, DeployTimeConstant): The resource api version
+* **category**: string (ReadOnly): Category name specified in the Rego policy, used to enable filtering during enumeration. Defaults to 'general'. Read-only.
+* **createdDateTime**: string (ReadOnly): Policy creation date-time. Read-only.
+* **deletedDateTime**: string (ReadOnly): Policy deletion date-time. Read-only.
+* **description**: string (ReadOnly): Description for the policy, specified in the Rego policy. Read-only.
+* **displayName**: string (ReadOnly): Display name for the policy, specified in the Rego policy. Read-only.
+* **id**: string (ReadOnly): The unique identifier for an entity. Read-only.
+* **lastModifiedDateTime**: string (ReadOnly): Policy last modified date-time. Read-only.
+* **paramsSchema**: any (ReadOnly): Read-only JSON-schema subset that assignment params are validated against. Read-only.
+* **rule**: [MicrosoftGraphResourcePolicyRule](#microsoftgraphresourcepolicyrule) (ReadOnly): The rule that defines the policy effects, applicability and conditions.
+* **type**: 'Microsoft.Graph/resourcePolicyBuiltInDefinitions' (ReadOnly, DeployTimeConstant): The resource type
+* **uniqueName**: string (Required, DeployTimeConstant, Identifier): User-supplied but immutable primary key of the policy definition. Used for upsert addressing. 128 alphanumeric unicode, '_' and '-'.
+* **version**: string (ReadOnly): Policy definition version using a semantic versioning scheme. Read-only.
+
+## Resource Microsoft.Graph/resourcePolicyConfiguration@beta
+* **Valid Scope(s)**: Unknown
+### Properties
+* **apiVersion**: 'beta' (ReadOnly, DeployTimeConstant): The resource api version
+* **id**: string (ReadOnly): The unique identifier for an entity. Read-only.
+* **lastModifiedDateTime**: string (ReadOnly): The date and time when the resource policy configuration was last modified. Read-only.
+* **name**: string: The name used for Bicep resource identification. This is a singleton resource; use the constant value 'default'.
+* **privilegedReadSetting**: [MicrosoftGraphPrivilegedReadSetting](#microsoftgraphprivilegedreadsetting): The privileged read setting for the resource policy configuration.
+* **type**: 'Microsoft.Graph/resourcePolicyConfiguration' (ReadOnly, DeployTimeConstant): The resource type
+
+## Resource Microsoft.Graph/resourcePolicyDefinitions@beta
+* **Valid Scope(s)**: Unknown
+### Properties
+* **apiVersion**: 'beta' (ReadOnly, DeployTimeConstant): The resource api version
+* **category**: string (ReadOnly): Category name specified in the Rego policy, used to enable filtering during enumeration. Defaults to 'general'. Read-only.
+* **createdDateTime**: string (ReadOnly): Policy creation date-time. Read-only.
+* **deletedDateTime**: string (ReadOnly): Policy deletion date-time. Read-only.
+* **description**: string (ReadOnly): Description for the policy, specified in the Rego policy. Read-only.
+* **displayName**: string (ReadOnly): Display name for the policy, specified in the Rego policy. Read-only.
+* **id**: string (ReadOnly): The unique identifier for an entity. Read-only.
+* **lastModifiedDateTime**: string (ReadOnly): Policy last modified date-time. Read-only.
+* **paramsSchema**: any (ReadOnly): Read-only JSON-schema subset that assignment params are validated against. Read-only.
+* **rule**: [MicrosoftGraphResourcePolicyRule](#microsoftgraphresourcepolicyrule): The rule that defines the policy effects, applicability and conditions.
+* **type**: 'Microsoft.Graph/resourcePolicyDefinitions' (ReadOnly, DeployTimeConstant): The resource type
+* **uniqueName**: string (Required, DeployTimeConstant, Identifier): User-supplied but immutable primary key of the policy definition. Used for upsert addressing. 128 alphanumeric unicode, '_' and '-'.
+* **version**: string (ReadOnly): Policy definition version using a semantic versioning scheme. Read-only.
+
+## Resource Microsoft.Graph/resourcePolicyDefinitions/previousVersions@beta (ReadOnly)
+* **Valid Scope(s)**: Unknown
+### Properties
+* **apiVersion**: 'beta' (ReadOnly, DeployTimeConstant): The resource api version
+* **id**: string (ReadOnly): The unique identifier for an entity. Read-only.
+* **lastModifiedDateTime**: string (ReadOnly): Policy last modified date-time. Read-only.
+* **name**: string (Required, DeployTimeConstant, Identifier): The name used for Bicep resource identification, of the form '{policyDefinitionUniqueName}/{version}'.
+* **paramsSchema**: any (ReadOnly): Read-only JSON-schema subset that assignment params are validated against. Read-only.
+* **policy**: string (ReadOnly): Stringified version of the Rego policy for this version. Read-only.
+* **type**: 'Microsoft.Graph/resourcePolicyDefinitions/previousVersions' (ReadOnly, DeployTimeConstant): The resource type
+* **version**: string (ReadOnly): User-supplied but immutable version conforming to semantic versioning. Read-only.
+
+## Resource Microsoft.Graph/resourcePolicyFederatedIdentityCredentialSubject@beta (ReadOnly)
+* **Valid Scope(s)**: Unknown
+### Properties
+* **apiVersion**: 'beta' (ReadOnly, DeployTimeConstant): The resource api version
+* **appId**: string (Required, DeployTimeConstant, Identifier): The application (client) ID for which to compute the federated identity credential subject.
+* **type**: 'Microsoft.Graph/resourcePolicyFederatedIdentityCredentialSubject' (ReadOnly, DeployTimeConstant): The resource type
+* **value**: string (ReadOnly): The computed federated identity credential subject. Read-only.
+
 ## Resource Microsoft.Graph/servicePrincipals@beta
 * **Valid Scope(s)**: Unknown
 ### Properties
@@ -149,7 +229,7 @@
 * **appRoles**: [MicrosoftGraphAppRole](#microsoftgraphapprole)[]: The roles exposed by the application, which this service principal represents. For more information, see the appRoles property definition on the application entity. Not nullable.
 * **deletedDateTime**: string (ReadOnly): Date and time when this object was deleted. Always null when the object hasn't been deleted.
 * **description**: string: Free text field to provide an internal end-user facing description of the service principal. End-user portals such MyApps displays the application description in this field. The maximum allowed size is 1,024 characters.
-* **disabledByMicrosoftStatus**: string: Specifies whether Microsoft has disabled the registered application. Possible values are: null (default value), NotDisabled, and DisabledDueToViolationOfServicesAgreement (reasons may include suspicious, abusive, or malicious activity, or a violation of the Microsoft Services Agreement).
+* **disabledByMicrosoftStatus**: string (ReadOnly): Specifies whether Microsoft has disabled the registered application. Possible values are: null (default value), NotDisabled, and DisabledDueToViolationOfServicesAgreement (reasons may include suspicious, abusive, or malicious activity, or a violation of the Microsoft Services Agreement).
 * **displayName**: string: The display name for the service principal.
 * **homepage**: string: Home page or landing page of the application.
 * **id**: string (ReadOnly): The unique identifier for an entity. Read-only.
@@ -218,6 +298,18 @@
 * **isEnabled**: bool: When you create or updating an app role, this value must be true. To delete a role, this must first be set to false. At that point, in a subsequent call, this role might be removed. Default value is true.
 * **origin**: string (ReadOnly): Specifies if the app role is defined on the application object or on the servicePrincipal entity. Must not be included in any POST or PATCH requests. Read-only.
 * **value**: string: Specifies the value to include in the roles claim in ID tokens and access tokens authenticating an assigned user or service principal. Must not exceed 120 characters in length. Allowed characters are : ! # $ % & ' ( ) * + , -. / : ;  =  ? @ [ ] ^ + _  {  } ~, and characters in the ranges 0-9, A-Z, and a-z. Any other character, including the space character, aren't allowed. May not begin with ..
+
+## MicrosoftGraphAssignedPolicyReference
+* **Discriminator**: kind
+
+### Base Properties
+
+### MicrosoftGraphPolicyDefinitionReference
+#### Properties
+* **kind**: 'policyDefinition' (Required): The kind of assigned policy reference. Possible values: policyDefinition.
+* **policyUniqueName**: string (Required)
+* **version**: string (Required)
+
 
 ## MicrosoftGraphAuthenticationBehaviors
 ### Properties
@@ -317,10 +409,20 @@
 * **userConsentDisplayName**: string: A title for the permission, intended to be read by a user granting the permission on their own behalf. This text appears in consent experiences where the user is consenting only on behalf of themselves.
 * **value**: string: Specifies the value to include in the scp (scope) claim in access tokens. Must not exceed 120 characters in length. Allowed characters are : ! # $ % & ' ( ) * + , -. / : ;  =  ? @ [ ] ^ + _  {  } ~, and characters in the ranges 0-9, A-Z and a-z. Any other character, including the space character, aren't allowed. May not begin with ..
 
+## MicrosoftGraphPolicyAppliesTo
+### Properties
+* **includeDerivedTypes**: bool (ReadOnly): Indicates whether policy evaluation includes types derived from resourceName. Read-only.
+* **operations**: string (ReadOnly): Comma-separated list of operations in scope for policy evaluation. Possible values: create, updateOrUpsert, delete, invokeAction, unknownFutureValue. Defaults to 'create,updateOrUpsert'. Read-only.
+* **resourceName**: string (ReadOnly): The entity type name or fully-qualified action name in scope for policy evaluation, for example 'microsoft.graph.user'. Read-only.
+
 ## MicrosoftGraphPreAuthorizedApplication
 ### Properties
 * **appId**: string: The unique identifier for the client application.
 * **permissionIds**: string[]: The unique identifier for the scopes the client application is granted.
+
+## MicrosoftGraphPrivilegedReadSetting
+### Properties
+* **appId**: string: The application (client) ID authorized for privileged read access.
 
 ## MicrosoftGraphPublicClientApplication
 ### Properties
@@ -350,6 +452,11 @@
 ### Properties
 * **id**: string {minLength: 36, maxLength: 36, pattern: "^[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$"}: The unique identifier of an app role or delegated permission exposed by the resource application. For delegated permissions, this should match the id property of one of the delegated permissions in the oauth2PermissionScopes collection of the resource application's service principal. For app roles (application permissions), this should match the id property of an app role in the appRoles collection of the resource application's service principal.
 * **type**: string: Specifies whether the id property references a delegated permission or an app role (application permission). The possible values are: Scope (for delegated permissions) or Role (for app roles).
+
+## MicrosoftGraphResourcePolicyRule
+### Properties
+* **appliesTo**: [MicrosoftGraphPolicyAppliesTo](#microsoftgraphpolicyappliesto) (ReadOnly): Applicability information describing what resource or action is in scope for policy evaluation. Read-only.
+* **policy**: string (Required): Stringified Rego policy containing the rules and expressions that are evaluated for compliance.
 
 ## MicrosoftGraphSamlSingleSignOnSettings
 ### Properties

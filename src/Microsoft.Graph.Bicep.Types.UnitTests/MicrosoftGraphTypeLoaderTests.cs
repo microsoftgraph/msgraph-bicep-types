@@ -15,14 +15,16 @@ namespace Microsoft.Graph.Bicep.Types.UnitTests
         private class VersionedTypeLoader : MicrosoftGraphTypeLoader
         {
             private readonly string apiVersion;
+            private readonly string extensionVersion;
 
-            public VersionedTypeLoader(string apiVersion)
+            public VersionedTypeLoader(string apiVersion, string extensionVersion)
             {
                 this.apiVersion = apiVersion;
+                this.extensionVersion = extensionVersion;
             }
 
             protected override Stream GetContentStreamAtPath(string path)
-                => base.GetContentStreamAtPath($"microsoftgraph/microsoft.graph/{apiVersion}/1.0.1/{path}");
+                => base.GetContentStreamAtPath($"microsoftgraph/microsoft.graph/{apiVersion}/{extensionVersion}/{path}");
         }
 
         private IEnumerable<string> minTypes = new List<string>
@@ -155,11 +157,13 @@ namespace Microsoft.Graph.Bicep.Types.UnitTests
         }
 
         [DataTestMethod]
-        [DataRow("beta")]
-        [DataRow("v1.0")]
-        public void MSGraphTypeLoader_patch_preserves_reads_and_conditional_writes(string apiVersion)
+        [DataRow("beta", "1.0.0")]
+        [DataRow("v1.0", "1.0.0")]
+        [DataRow("beta", "1.1.0-preview")]
+        [DataRow("v1.0", "1.1.0-preview")]
+        public void MSGraphTypeLoader_corrections_preserve_reads_and_conditional_writes(string apiVersion, string extensionVersion)
         {
-            var loader = new VersionedTypeLoader(apiVersion);
+            var loader = new VersionedTypeLoader(apiVersion, extensionVersion);
             var index = loader.LoadTypeIndex();
             var readOnlyProperties = new Dictionary<string, string[]>
             {

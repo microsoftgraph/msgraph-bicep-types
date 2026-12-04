@@ -24,6 +24,7 @@ const argsConfig = yargs
   .option('specs-dir', { type: 'string', demandOption: true, desc: 'Path to the specs dir' })
   .option('out-dir', { type: 'string', default: defaultOutDir, desc: 'Output path for generated files' })
   .option('single-path', { type: 'string', default: undefined, desc: 'Only regenerate under a specific file path - e.g. "compute"' })
+  .option('extension-version', { type: 'string', desc: 'Generate an existing configured extension version instead of the latest version' })
   .option('logging-level', { type: 'string', default: 'warning', choices: ['debug', 'verbose', 'information', 'warning', 'error', 'fatal'] })
   .option('wait-for-debugger', { type: 'boolean', default: false, desc: 'Wait for a C# debugger to be attached before running the Autorest extension' });
 
@@ -45,6 +46,33 @@ executeSynchronous(async () => {
   const logLevel = args['logging-level'];
   const waitForDebugger = args['wait-for-debugger'];
   const singlePath = args['single-path'];
+  const requestedVersion = args['extension-version'];
+  if (requestedVersion) {
+    for (const apiVersion of [ApiVersion.Beta, ApiVersion.V1_0]) {
+      if (!existsSync(path.join(rootDir, 'src', 'swagger-generation', 'configs', apiVersion, `${requestedVersion}.yml`))) {
+        throw new Error(`Unknown extension version ${requestedVersion} for ${apiVersion}`);
+      }
+      extensionConfigForGeneration[apiVersion].version = requestedVersion;
+    }
+  }
+
+  // Detect internal generation by checking if output directory contains 'internal'
+  const isInternalGeneration = outputBaseDir.includes('internal');
+  if (isInternalGeneration && requestedVersion && requestedVersion !== '1.0.0') {
+    throw new Error('Internal generation only supports extension version 1.0.0');
+  }
+  
+  // For internal generation, use 1.1.0-preview-internal version consistently
+  const effectiveExtensionConfig = isInternalGeneration ? {
+    "beta": {
+      "name": extensionConfig["beta"].name,
+      "version": "1.0.0",
+    },
+    "v1.0": {
+      "name": extensionConfig["v1.0"].name,
+      "version": "1.0.0",
+    }
+  } : extensionConfigForGeneration;
 
   if (!existsSync(`${extensionDir}/dist`)) {
     throw `Unable to find ${extensionDir}/dist. Did you forget to run 'npm run build'?`;
@@ -83,11 +111,11 @@ executeSynchronous(async () => {
 
     for (const apiVersion of [ApiVersion.Beta, ApiVersion.V1_0]) {
       const tmpOutputApiVersionDir = path.join(tmpOutputDir, 'microsoft.graph', apiVersion);
-      const outputApiVersionDir = path.join(outputBaseDir, apiVersion, extensionConfigForGeneration[apiVersion].version);
+      const outputApiVersionDir = path.join(outputBaseDir, apiVersion, effectiveExtensionConfig[apiVersion].version);
 
       try {
         // autorest readme.bicep.md files are not checked in, so we must generate them before invoking autorest
-        await generateAutorestConfig(logger, readmePath, bicepReadmePath, apiVersion, extensionConfigForGeneration[apiVersion].version);
+        await generateAutorestConfig(logger, readmePath, bicepReadmePath, apiVersion, effectiveExtensionConfig[apiVersion].version);
         await generateSchema(logger, bicepReadmePath, tmpOutputDir, logLevel, waitForDebugger);
 
         // remove all previously-generated files and copy over results
@@ -118,8 +146,8 @@ ${err}
   }
 
   // build the type index
-  await buildTypeIndex(defaultLogger, outputBaseDir, ApiVersion.Beta);
-  await buildTypeIndex(defaultLogger, outputBaseDir, ApiVersion.V1_0);
+  await buildTypeIndex(defaultLogger, outputBaseDir, ApiVersion.Beta, effectiveExtensionConfig);
+  await buildTypeIndex(defaultLogger, outputBaseDir, ApiVersion.V1_0, effectiveExtensionConfig);
 });
 
 function normalizeJsonPath(jsonPath: string) {
@@ -128,10 +156,10 @@ function normalizeJsonPath(jsonPath: string) {
 }
 
 async function generateAutorestConfig(logger: ILogger, readmePath: string, bicepReadmePath: string, apiVersion: string, extensionVersion: string) {
-  // We expect a path format convention of <provider>/(any/number/of/intervening/folders)/(beta|v1.0))/<filename>.json
+  // We expect a path format convention of <provider>/(any/number/of/intervening/folders)/(beta|v1.0|v1.1))/<filename>.json
   // This information is used to generate individual tags in the generated autorest configuration
   // eslint-disable-next-line no-useless-escape
-  const pathRegex = /^(\$\(this-folder\)\/|)([^\/]+)(?:\/[^\/]+)*\/(beta|v1.0)\/(.*)\.json$/i;
+  const pathRegex = /^(\$\(this-folder\)\/|)([^\/]+)(?:\/[^\/]+)*\/(beta|v1\.0|v1\.1)\/(.*)\.json$/i;
 
   const readmeContents = await readFile(readmePath, { encoding: 'utf8' });
   const readmeMarkdown = markdown.parse(readmeContents);
@@ -259,11 +287,67 @@ async function findReadmePaths(specsPath: string) {
   });
 }
 
-async function buildTypeIndex(logger: ILogger, baseDir: string, apiVersion: ApiVersion) {
+async function buildTypeIndex(logger: ILogger, baseDir: string, apiVersion: ApiVersion, extensionConfig: any) {
   // Add the MsGraphBicepExtensionConfig type to the last position in types.json file
-  function addConfigToContent(content: string): any[] {
+  function isEnhancedRelationshipVersion(apiVersion: string, extensionVersion: string): boolean {
+    return (apiVersion === 'beta' && extensionVersion === '1.1.0-preview') ||
+           (apiVersion === 'v1.0' && extensionVersion === '1.1.0-preview');
+  }
+
+  function addConfigToContent(content: string, apiVersion: string, extensionVersion: string): any[] {
     const contentTypes = JSON.parse(content) as any[];
     const relationshipType = contentTypes.find(type => type["$type"] === TypeBaseKind.ObjectType && type["name"] === 'MicrosoftGraphRelationship');
+    const isEnhanced = isEnhancedRelationshipVersion(apiVersion, extensionVersion);
+    
+    if (isEnhanced) {
+      // Find the existing autorest-generated MicrosoftGraphRelationshipMember type
+      const relationshipMemberIndex = contentTypes.findIndex(type => type["$type"] === TypeBaseKind.ObjectType && type["name"] === 'MicrosoftGraphRelationshipMember');
+
+      if (relationshipMemberIndex !== -1) {
+        // Ensure the richer fields are present on the MicrosoftGraphRelationshipMember type
+        const memberType = contentTypes[relationshipMemberIndex];
+        if (!memberType.properties.displayName) {
+          memberType.properties.displayName = {
+            type: { $ref: "#/0" },
+            flags: 2,
+            description: "The display name of the relationship member. This is a read-only property populated by the system."
+          };
+        }
+        if (!memberType.properties.userPrincipalName) {
+          memberType.properties.userPrincipalName = {
+            type: { $ref: "#/0" },
+            flags: 2,
+            description: "The user principal name (UPN) of the relationship member. This field is only populated for user objects and will be null/undefined for other object types (groups, service principals, etc.). This is a read-only property populated by the system."
+          };
+        }
+        if (!memberType.properties.appId) {
+          memberType.properties.appId = {
+            type: { $ref: "#/0" },
+            flags: 2,
+            description: "The application ID of the relationship member. This field is only populated for service principal objects and will be null/undefined for other object types (users, groups, etc.). This is a read-only property populated by the system."
+          };
+        }
+        if (!memberType.properties.uniqueName) {
+          memberType.properties.uniqueName = {
+            type: { $ref: "#/0" },
+            flags: 2,
+            description: "A unique name that can be used to reference this relationship member in templates. This is a read-only property populated by the system."
+          };
+        }
+
+        // Find the existing ArrayType that references the MicrosoftGraphRelationshipMember
+        const memberArrayIndex = contentTypes.findIndex(type => type["$type"] === "ArrayType" && type["itemType"]?.["$ref"] === `#/${relationshipMemberIndex}`);
+
+        if (memberArrayIndex !== -1) {
+          // Update relationships property to reference the ArrayType of MicrosoftGraphRelationshipMember
+          relationshipType.properties.relationships.type = {
+            $ref: `#/${memberArrayIndex}`
+          };
+          relationshipType.properties.relationships.description = "The list of relationship members with their IDs and types.";
+        }
+      }
+    }
+    
     const relationshipSemanticsType = relationshipType.properties['relationshipSemantics'];
     const configType = {
       $type: TypeBaseKind.ObjectType,
@@ -279,21 +363,26 @@ async function buildTypeIndex(logger: ILogger, baseDir: string, apiVersion: ApiV
     return contentTypes;
   };
 
-  const extensionBaseDir = path.join(baseDir, apiVersion, extensionConfigForGeneration[apiVersion].version);
+  const extensionBaseDir = path.join(baseDir, apiVersion, extensionConfig[apiVersion].version);
   const typesPaths = await findRecursive(extensionBaseDir, filePath => {
-    return shouldIncludeFilePath(filePath) && path.basename(filePath) === 'types.json';
+    return shouldIncludeFilePath(filePath, extensionConfig) && path.basename(filePath) === 'types.json';
   });
 
+  if (typesPaths.length === 0) {
+    console.warn(`No types.json files found for ${apiVersion} in ${extensionBaseDir}`);
+    return;
+  }
+
   const content = await readFile(typesPaths[0], { encoding: 'utf8' });
-  const contentJson = addConfigToContent(content);
+  const contentJson = addConfigToContent(content, apiVersion, extensionConfig[apiVersion].version);
   const typeFiles: TypeFile[] = [{
     relativePath: path.relative(extensionBaseDir, typesPaths[0]),
     types: readTypesJson(JSON.stringify(contentJson)),
   }];
 
   const typeSettings: TypeSettings = {
-    name: extensionConfigForGeneration[apiVersion].name,
-    version: extensionConfigForGeneration[apiVersion].version,
+    name: extensionConfig[apiVersion].name,
+    version: extensionConfig[apiVersion].version,
     isSingleton: false,
     configurationType: new CrossFileTypeReference('types.json', contentJson.length - 1),
   };
@@ -304,9 +393,9 @@ async function buildTypeIndex(logger: ILogger, baseDir: string, apiVersion: ApiV
   await writeFile(`${extensionBaseDir}/index.md`, writeIndexMarkdown(indexContent));
 }
 
-function shouldIncludeFilePath(filePath: string) {
-  return filePath.includes(path.join(ApiVersion.Beta, extensionConfigForGeneration[ApiVersion.Beta].version)) ||
-    filePath.includes(path.join(ApiVersion.V1_0, extensionConfigForGeneration[ApiVersion.V1_0].version));
+function shouldIncludeFilePath(filePath: string, extensionConfig: any) {
+  return filePath.includes(path.join(ApiVersion.Beta, extensionConfig[ApiVersion.Beta].version)) ||
+    filePath.includes(path.join(ApiVersion.V1_0, extensionConfig[ApiVersion.V1_0].version));
 }
 
 function isVerboseLoggingLevel(logLevel: string) {

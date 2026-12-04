@@ -81,8 +81,8 @@
         "type": {
           "$ref": "#/5"
         },
-        "flags": 0,
-        "description": "Indicates whether the group is a member of a restricted management administrative unit. If not set, the default value is null and the default behavior is false. Read-only. To manage a group member of a restricted management administrative unit, the administrator or calling app must be assigned a Microsoft Entra role at the scope of the restricted management administrative unit."
+        "flags": 2,
+        "description": "Indicates whether the group is a member of a restricted management administrative unit. Read-only. To manage a group member of a restricted management administrative unit, the administrator or calling app must be assigned a Microsoft Entra role at the scope of the restricted management administrative unit. See [restricted management administrative units](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/admin-units-restricted-management)."
       },
       "mail": {
         "type": {
@@ -214,7 +214,7 @@
         "type": {
           "$ref": "#/10"
         },
-        "flags": 0,
+        "flags": 2,
         "description": "Errors published by a federated service describing a nontransient, service-specific error regarding the properties or link from a group object."
       },
       "theme": {
@@ -511,7 +511,7 @@
         "type": {
           "$ref": "#/0"
         },
-        "flags": 0,
+        "flags": 2,
         "description": "Specifies whether Microsoft has disabled the registered application. Possible values are: null (default value), NotDisabled, and DisabledDueToViolationOfServicesAgreement (reasons include suspicious, abusive, or malicious activity, or a violation of the Microsoft Services Agreement)."
       },
       "displayName": {
@@ -686,7 +686,7 @@
         "type": {
           "$ref": "#/68"
         },
-        "flags": 0,
+        "flags": 2,
         "description": "Specifies the verified publisher of the application. For more information about how publisher verification helps support application security, trustworthiness, and compliance, see Publisher verification."
       },
       "web": {
@@ -1095,28 +1095,28 @@
           "$ref": "#/0"
         },
         "flags": 0,
-        "description": "Link to the application's marketing page. For example, https:/www.contoso.com/app/marketing."
+        "description": "Link to the application's marketing page. For example, https://www.contoso.com/app/marketing."
       },
       "privacyStatementUrl": {
         "type": {
           "$ref": "#/0"
         },
         "flags": 0,
-        "description": "Link to the application's privacy statement. For example, https:/www.contoso.com/app/privacy."
+        "description": "Link to the application's privacy statement. For example, https://www.contoso.com/app/privacy."
       },
       "supportUrl": {
         "type": {
           "$ref": "#/0"
         },
         "flags": 0,
-        "description": "Link to the application's support page. For example, https:/www.contoso.com/app/support."
+        "description": "Link to the application's support page. For example, https://www.contoso.com/app/support."
       },
       "termsOfServiceUrl": {
         "type": {
           "$ref": "#/0"
         },
         "flags": 0,
-        "description": "Link to the application's terms of service statement. For example, https:/www.contoso.com/app/termsofservice."
+        "description": "Link to the application's terms of service statement. For example, https://www.contoso.com/app/termsofservice."
       }
     }
   },
@@ -1384,7 +1384,7 @@
           "$ref": "#/56"
         },
         "flags": 0,
-        "description": "Specifies the URLs where user tokens are sent for sign-in, or the redirect URIs where OAuth 2.0 authorization codes and access tokens are sent. For iOS and macOS apps, specify the value following the syntax msauth.{BUNDLEID}:/auth, replacing '{BUNDLEID}'. For example, if the bundle ID is com.microsoft.identitysample.MSALiOS, the URI is msauth.com.microsoft.identitysample.MSALiOS:/auth."
+        "description": "Specifies the URLs where user tokens are sent for sign-in, or the redirect URIs where OAuth 2.0 authorization codes and access tokens are sent. For iOS and macOS apps, specify the value following the syntax msauth.{BUNDLEID}://auth, replacing '{BUNDLEID}'. For example, if the bundle ID is com.microsoft.identitysample.MSALiOS, the URI is msauth.com.microsoft.identitysample.MSALiOS://auth."
       }
     }
   },
@@ -1787,7 +1787,7 @@
         "type": {
           "$ref": "#/0"
         },
-        "flags": 0,
+        "flags": 2,
         "description": "Specifies whether Microsoft has disabled the registered application. Possible values are: null (default value), NotDisabled, and DisabledDueToViolationOfServicesAgreement (reasons include suspicious, abusive, or malicious activity, or a violation of the Microsoft Services Agreement)."
       },
       "displayName": {
@@ -2123,7 +2123,7 @@
           "$ref": "#/96"
         },
         "flags": 1,
-        "description": "The audience that can appear in the external token. This field is mandatory and should be set to api:/AzureADTokenExchange for Microsoft Entra ID. It says what Microsoft identity platform should accept in the aud claim in the incoming token. This value represents Microsoft Entra ID in your external identity provider and has no fixed value across identity providers - you might need to create a new application registration in your identity provider to serve as the audience of this token. This field can only accept a single value and has a limit of 600 characters. Required."
+        "description": "The audience that can appear in the external token. This field is mandatory and should be set to api://AzureADTokenExchange for Microsoft Entra ID. It says what Microsoft identity platform should accept in the aud claim in the incoming token. This value represents Microsoft Entra ID in your external identity provider and has no fixed value across identity providers - you might need to create a new application registration in your identity provider to serve as the audience of this token. This field can only accept a single value and has a limit of 600 characters. Required."
       },
       "description": {
         "type": {

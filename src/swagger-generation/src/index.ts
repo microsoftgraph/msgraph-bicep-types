@@ -14,6 +14,7 @@ import { validateReferences } from './validator'
 import { DefinitionMap } from './definitions/DefinitionMap'
 import { ExtensionVersionMetadata, Metadata } from './definitions/Metadata'
 import { ApiVersion } from 'extensionConfig/src/config';
+import { applyVersionedSwaggerAdditions } from './swaggerAdditions'
 
 const argv = yargs
   .option('output', {
@@ -45,23 +46,20 @@ async function parse(config: Config): Promise<[Metadata, Swagger]> {
 
 function writeSwaggerFile(swagger: Swagger, apiVersion: string, extensionVersion: string) {
   const swaggerJson: string = JSON.stringify(swagger, null, 2);
-  const fullOutputPath = `${outputPath}/${apiVersion}`;
+  const releaseType: string = getReleaseTypeFromExtensionVersion(extensionVersion);
+  const fullOutputPath = `${outputPath}/${releaseType}/${apiVersion}`;
 
   if (outputPath !== 'output') {
     if (!fs.existsSync(fullOutputPath)) {
       fs.mkdirSync(fullOutputPath, { recursive: true });
     }
 
-    fs.writeFile(`${fullOutputPath}/${extensionVersion}.json`, swaggerJson, (err) => {
-      if (err) throw err;
-      console.log(`The swagger file spec for ${apiVersion}/${extensionVersion} has been saved!`);
-    });
+    fs.writeFileSync(`${fullOutputPath}/${extensionVersion}.json`, swaggerJson);
+    console.log(`The swagger file spec for ${apiVersion}/${extensionVersion} has been saved!`);
   }
 
-  fs.writeFile(`output/microsoftgraph-${apiVersion}-${extensionVersion}.json`, swaggerJson, (err) => {
-    if (err) throw err;
-    console.log(`The output for ${apiVersion}-${extensionVersion} has been saved.`);
-  });
+  fs.writeFileSync(`output/microsoftgraph-${apiVersion}-${extensionVersion}.json`, swaggerJson);
+  console.log(`The output for ${apiVersion}-${extensionVersion} has been saved.`);
 }
 
 function writeMetadataFile(extensionVersionMetadata: ExtensionVersionMetadata) {
@@ -76,14 +74,16 @@ function writeMetadataFile(extensionVersionMetadata: ExtensionVersionMetadata) {
 function writeSwaggerReadMeFile(apiExtensionVersions: { [key in ApiVersion]: string[] }) {
   let betaVersionsContent = '';
   let v1VersionsContent = '';
+
   for (const version of apiExtensionVersions[ApiVersion.Beta]) {
-    const releaseType = version.endsWith('preview') ? 'preview' : 'official';
+    const releaseType = getReleaseTypeFromExtensionVersion(version);
     betaVersionsContent += `\n  - microsoftgraph/${releaseType}/beta/${version}.json`;
   }
   for (const version of apiExtensionVersions[ApiVersion.V1_0]) {
-    const releaseType = version.endsWith('preview') ? 'preview' : 'official';
+    const releaseType = getReleaseTypeFromExtensionVersion(version);
     v1VersionsContent += `\n  - microsoftgraph/${releaseType}/v1.0/${version}.json`;
   }
+
   let readMeContent = `# MicrosoftGraph
 
 > see https://aka.ms/autorest
@@ -123,11 +123,19 @@ input-file: ${betaVersionsContent}
 \`\`\`yaml $(tag) == 'microsoftgraph-v1.0'
 input-file: ${v1VersionsContent}
 \`\`\`
+
+\`\`\`yaml $(tag) == 'microsoftgraph-v1.1'
+
+\`\`\`
 `
   fs.writeFile(`../../swagger/specification/microsoftgraph/resource-manager/readme.md`, readMeContent, (err) => {
     if (err) throw err;
     console.log(`The swagger readme file has been saved!`);
   });
+}
+
+function getReleaseTypeFromExtensionVersion(extensionVersion: string): 'preview' | 'official' {
+  return extensionVersion.endsWith('preview') ? 'preview' : 'official';
 }
 
 async function main() {
@@ -158,6 +166,7 @@ async function main() {
     writeSwaggerFile(curSwagger, apiVersion, extensionVersion);
   }
 
+  applyVersionedSwaggerAdditions(outputPath);
   writeMetadataFile(extensionVersionMetadata);
   writeSwaggerReadMeFile(apiExtensionVersions);
 }

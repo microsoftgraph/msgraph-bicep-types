@@ -1385,5 +1385,588 @@ describe('enums', () => {
 
     expect(writeSwagger(definitionMap, config)).toEqual(expectedSwagger);
   });
+});
+
+describe('singleton resource support', () => {
+  it('should generate swagger path without ID parameter for singleton resources', () => {
+    const definitionMap: DefinitionMap = new DefinitionMap();
+    const entityMap: EntityMap = new Map<string, EntityType>();
+    
+    const adminEntity = new EntityType('admin', undefined, false, undefined, false, false, [], []);
+    entityMap.set('microsoft.graph.admin', adminEntity);
+
+    const entityTypes: Map<string, EntityTypeConfig> = new Map<string, EntityTypeConfig>();
+    entityTypes.set('microsoft.graph.admin', {
+      Name: 'microsoft.graph.admin',
+      RootUri: '/admin',
+      Upsertable: true,
+      IsSingleton: true,
+      PathSegmentName: 'admin',
+      EntitySetPath: 'admin',
+      NavigationProperty: []
+    } as EntityTypeConfig);
+
+    const config = {
+      ExtensionVersion: "1.0.0",
+      EntityTypes: entityTypes,
+      MetadataFilePath: 'https://example.com',
+      APIVersion: 'beta'
+    } as Config;
+
+    definitionMap.EntityMap = entityMap;
+    definitionMap.EnumMap = new Map();
+
+    const result = writeSwagger(definitionMap, config);
+
+    // Check that the singleton path exists without ID parameter
+    expect(result.paths['/{rootScope}/providers/Microsoft.Graph/admin']).toBeDefined();
+    
+    // Check that the operation exists
+    const adminPath = result.paths['/{rootScope}/providers/Microsoft.Graph/admin'];
+    expect(adminPath.put).toBeDefined();
+    
+    // Check that no ID parameter is included for singleton
+    if (adminPath.put) {
+      const parameters = adminPath.put.parameters;
+      const idParameter = parameters.find(p => p.name === 'adminId');
+      expect(idParameter).toBeUndefined();
+      
+      // Should still have body parameter
+      const bodyParameter = parameters.find(p => p.in === 'body');
+      expect(bodyParameter).toBeDefined();
+    }
+  });
+
+  it('should generate swagger path with ID parameter for non-singleton resources', () => {
+    const definitionMap: DefinitionMap = new DefinitionMap();
+    const entityMap: EntityMap = new Map<string, EntityType>();
+    
+    const userEntity = new EntityType('user', undefined, false, undefined, false, false, [], []);
+    entityMap.set('microsoft.graph.user', userEntity);
+
+    const entityTypes: Map<string, EntityTypeConfig> = new Map<string, EntityTypeConfig>();
+    entityTypes.set('microsoft.graph.user', {
+      Name: 'microsoft.graph.user',
+      RootUri: '/users',
+      Upsertable: true,
+      IsSingleton: false,
+      NavigationProperty: []
+    } as EntityTypeConfig);
+
+    const config = {
+      ExtensionVersion: "1.0.0",
+      EntityTypes: entityTypes,
+      MetadataFilePath: 'https://example.com',
+      APIVersion: 'beta'
+    } as Config;
+
+    definitionMap.EntityMap = entityMap;
+    definitionMap.EnumMap = new Map();
+
+    const result = writeSwagger(definitionMap, config);
+
+    // Check that the regular path exists with ID parameter
+    expect(result.paths['/{rootScope}/providers/Microsoft.Graph/users/{userId}']).toBeDefined();
+    
+    // Check that the operation exists
+    const userPath = result.paths['/{rootScope}/providers/Microsoft.Graph/users/{userId}'];
+    expect(userPath.put).toBeDefined();
+    
+    // Check that ID parameter is included for non-singleton
+    if (userPath.put) {
+      const parameters = userPath.put.parameters;
+      const idParameter = parameters.find(p => p.name === 'userId');
+      expect(idParameter).toBeDefined();
+      if (idParameter) {
+        expect(idParameter.in).toBe('path');
+        expect(idParameter.required).toBe(true);
+      }
+    }
+  });
+
+  it('should generate swagger for container singleton resources', () => {
+    const definitionMap: DefinitionMap = new DefinitionMap();
+    const entityMap: EntityMap = new Map<string, EntityType>();
+    
+    const domainRegEntity = new EntityType('domainRegistration', undefined, false, undefined, false, false, [], []);
+    entityMap.set('microsoft.graph.domainRegistration', domainRegEntity);
+
+    const entityTypes: Map<string, EntityTypeConfig> = new Map<string, EntityTypeConfig>();
+    entityTypes.set('microsoft.graph.domainRegistration', {
+      Name: 'microsoft.graph.domainRegistration',
+      RootUri: '/applications/domainRegistration',
+      Upsertable: true,
+      IsSingleton: true,
+      PathSegmentName: 'domainRegistration',
+      EntitySetPath: 'applications/domainRegistration',
+      ContainerEntitySet: 'applications',
+      NavigationProperty: []
+    } as EntityTypeConfig);
+
+    const config = {
+      ExtensionVersion: "1.0.0",
+      EntityTypes: entityTypes,
+      MetadataFilePath: 'https://example.com',
+      APIVersion: 'beta'
+    } as Config;
+
+    definitionMap.EntityMap = entityMap;
+    definitionMap.EnumMap = new Map();
+
+    const result = writeSwagger(definitionMap, config);
+
+    // Check that the container singleton path exists without ID parameter
+    expect(result.paths['/{rootScope}/providers/Microsoft.Graph/applications/{applicationsId}/domainRegistration']).toBeDefined();
+    
+    // Check that the operation exists
+    const domainRegPath = result.paths['/{rootScope}/providers/Microsoft.Graph/applications/{applicationsId}/domainRegistration'];
+    expect(domainRegPath.put).toBeDefined();
+    
+    // Check that no ID parameter is included for the singleton itself
+    if (domainRegPath.put) {
+      const parameters = domainRegPath.put.parameters;
+      const singletonIdParameter = parameters.find(p => p.name === 'domainRegistrationId');
+      expect(singletonIdParameter).toBeUndefined();
+      
+      // Should still have container ID parameter
+      const containerIdParameter = parameters.find(p => p.name === 'applicationsId');
+      expect(containerIdParameter).toBeDefined();
+      
+      // Should still have body parameter
+      const bodyParameter = parameters.find(p => p.in === 'body');
+      expect(bodyParameter).toBeDefined();
+    }
+  });
+});
+
+describe('generate swagger with enhanced relationship types', () => {
+  const entityTypes: Map<string, EntityTypeConfig> = new Map<string, EntityTypeConfig>();
+
+  entityTypes.set('microsoft.graph.entityNameOne', {
+    Name: 'microsoft.graph.entityNameOne',
+    RootUri: '/entityNameOnes',
+    NavigationProperty: []
+  } as EntityTypeConfig);
+
+  it('should generate enhanced relationship structure for beta 1.1.0-preview', () => {
+    const configEnhanced = {
+      ExtensionVersion: "1.1.0-preview",
+      EntityTypes: entityTypes,
+      MetadataFilePath: 'https://example.com',
+      APIVersion: 'beta'
+    } as Config;
+
+    const definitionMap: DefinitionMap = new DefinitionMap();
+    const entityMap: EntityMap = new Map<string, EntityType>();
+    const properties: Property[] = [
+      new Property('id', new PrimitiveSwaggerTypeStruct(SwaggerMetaType.String, undefined), '', false, false),
+    ];
+    const rootEntity = new EntityType('entityNameOne', undefined, false, undefined, undefined, undefined, properties, []);
+    entityMap.set('microsoft.graph.entityNameOne', rootEntity);
+
+    const expectedSwagger: Swagger = {
+      "swagger": SwaggerVersion.v2,
+      "info": {
+        "title": "Microsoft Graph",
+        "version": "beta"
+      },
+      "schemes": [
+        Scheme.https
+      ],
+      "consumes": [
+        Product.application_json
+      ],
+      "produces": [
+        Product.application_json
+      ],
+      "definitions": {
+        "microsoft.graph.relationshipSemantics": {
+          type: "string",
+          enum: ["append", "replace"]
+        },
+        "microsoft.graph.relationshipMember": {
+          type: "object",
+          properties: {
+            id: {
+              type: "string",
+              description: "The unique identifier of the relationship member."
+            },
+            type: {
+              type: "string",
+              description: "The type of the relationship member (e.g., user, group, servicePrincipal). This is a read-only property populated by the system.",
+              readOnly: true
+            },
+            displayName: {
+              type: "string",
+              description: "The display name of the relationship member. This is a read-only property populated by the system.",
+              readOnly: true
+            },
+            userPrincipalName: {
+              type: "string",
+              description: "The user principal name (UPN) of the relationship member. This field is only populated for user objects and will be null/undefined for other object types (groups, service principals, etc.). This is a read-only property populated by the system.",
+              readOnly: true
+            },
+            appId: {
+              type: "string",
+              description: "The application ID of the relationship member. This field is only populated for service principal objects and will be null/undefined for other object types (users, groups, etc.). This is a read-only property populated by the system.",
+              readOnly: true
+            },
+            uniqueName: {
+              type: "string", 
+              description: "A unique name that can be used to reference this relationship member in templates. This is a read-only property populated by the system.",
+              readOnly: true
+            }
+          },
+          required: ["id"]
+        },
+        "microsoft.graph.relationship": {
+          type: "object",
+          properties: {
+            relationshipSemantics: {
+              $ref: "#/definitions/microsoft.graph.relationshipSemantics",
+              description: "Specifies the semantics used by the Microsoft Graph Bicep extension to process the relationships. The 'append' semantics means that the relationship items in the template are added to the existing list. The 'replace' semantics means that the relationship items in the template will replace all existing items in the Entra resource. The default value (if not set) is 'append'"
+            },
+            relationships: {
+              description: "The list of relationship members with their IDs and types.",
+              type: "array",
+              items: {
+                $ref: "#/definitions/microsoft.graph.relationshipMember"
+              },
+            },
+          },
+          required: ["relationships"]
+        },
+        "microsoft.graph.entityNameOne": {
+          "type": "object",
+          "x-ms-graph-resource": true,
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "",
+              "format": undefined,
+              "readOnly": false
+            }
+          }
+        }
+      },
+      "paths": {
+        "/{rootScope}/providers/Microsoft.Graph/entityNameOnes/{entityNameOneId}": {
+          "put": {
+            "tags": [
+              "entityNameOnes"
+            ],
+            "description": "Create or update a entityNameOne",
+            "operationId": "entityNameOnes_upsert",
+            "consumes": [
+              "application/json"
+            ],
+            "produces": [
+              "application/json"
+            ],
+            "parameters": [
+              {
+                "in": "path",
+                "description": "The id of the entityNameOne",
+                "name": "entityNameOneId",
+                "required": true,
+                "type": "string"
+              },
+              {
+                "in": "body",
+                "name": "entityNameOne",
+                "description": "The entityNameOne to create or update",
+                "required": true,
+                "schema": {
+                  "$ref": "#/definitions/microsoft.graph.entityNameOne"
+                }
+              }
+            ],
+            "responses": {
+              "200": {
+                "description": "entityNameOne created or updated successfully",
+                "schema": {
+                  "$ref": "#/definitions/microsoft.graph.entityNameOne"
+                }
+              }
+            }
+          }
+        }
+      }
+    };
+
+    definitionMap.EntityMap = entityMap;
+    definitionMap.EnumMap = new Map();
+
+    expect(writeSwagger(definitionMap, configEnhanced)).toEqual(expectedSwagger);
+  });
+
+  it('should generate enhanced relationship structure for v1.0 1.1.0-preview', () => {
+    const configEnhanced = {
+      ExtensionVersion: "1.1.0-preview",
+      EntityTypes: entityTypes,
+      MetadataFilePath: 'https://example.com',
+      APIVersion: 'v1.0'
+    } as Config;
+
+    const definitionMap: DefinitionMap = new DefinitionMap();
+    const entityMap: EntityMap = new Map<string, EntityType>();
+    const properties: Property[] = [
+      new Property('id', new PrimitiveSwaggerTypeStruct(SwaggerMetaType.String, undefined), '', false, false),
+    ];
+    const rootEntity = new EntityType('entityNameOne', undefined, false, undefined, undefined, undefined, properties, []);
+    entityMap.set('microsoft.graph.entityNameOne', rootEntity);
+
+    const expectedSwagger: Swagger = {
+      "swagger": SwaggerVersion.v2,
+      "info": {
+        "title": "Microsoft Graph",
+        "version": "v1.0"
+      },
+      "schemes": [
+        Scheme.https
+      ],
+      "consumes": [
+        Product.application_json
+      ],
+      "produces": [
+        Product.application_json
+      ],
+      "definitions": {
+        "microsoft.graph.relationshipSemantics": {
+          type: "string",
+          enum: ["append", "replace"]
+        },
+        "microsoft.graph.relationshipMember": {
+          type: "object",
+          properties: {
+            id: {
+              type: "string",
+              description: "The unique identifier of the relationship member."
+            },
+            type: {
+              type: "string",
+              description: "The type of the relationship member (e.g., user, group, servicePrincipal). This is a read-only property populated by the system.",
+              readOnly: true
+            },
+            displayName: {
+              type: "string",
+              description: "The display name of the relationship member. This is a read-only property populated by the system.",
+              readOnly: true
+            },
+            userPrincipalName: {
+              type: "string",
+              description: "The user principal name (UPN) of the relationship member. This field is only populated for user objects and will be null/undefined for other object types (groups, service principals, etc.). This is a read-only property populated by the system.",
+              readOnly: true
+            },
+            appId: {
+              type: "string",
+              description: "The application ID of the relationship member. This field is only populated for service principal objects and will be null/undefined for other object types (users, groups, etc.). This is a read-only property populated by the system.",
+              readOnly: true
+            },
+            uniqueName: {
+              type: "string", 
+              description: "A unique name that can be used to reference this relationship member in templates. This is a read-only property populated by the system.",
+              readOnly: true
+            }
+          },
+          required: ["id"]
+        },
+        "microsoft.graph.relationship": {
+          type: "object",
+          properties: {
+            relationshipSemantics: {
+              $ref: "#/definitions/microsoft.graph.relationshipSemantics",
+              description: "Specifies the semantics used by the Microsoft Graph Bicep extension to process the relationships. The 'append' semantics means that the relationship items in the template are added to the existing list. The 'replace' semantics means that the relationship items in the template will replace all existing items in the Entra resource. The default value (if not set) is 'append'"
+            },
+            relationships: {
+              description: "The list of relationship members with their IDs and types.",
+              type: "array",
+              items: {
+                $ref: "#/definitions/microsoft.graph.relationshipMember"
+              },
+            },
+          },
+          required: ["relationships"]
+        },
+        "microsoft.graph.entityNameOne": {
+          "type": "object",
+          "x-ms-graph-resource": true,
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "",
+              "format": undefined,
+              "readOnly": false
+            }
+          }
+        }
+      },
+      "paths": {
+        "/{rootScope}/providers/Microsoft.Graph/entityNameOnes/{entityNameOneId}": {
+          "put": {
+            "tags": [
+              "entityNameOnes"
+            ],
+            "description": "Create or update a entityNameOne",
+            "operationId": "entityNameOnes_upsert",
+            "consumes": [
+              "application/json"
+            ],
+            "produces": [
+              "application/json"
+            ],
+            "parameters": [
+              {
+                "in": "path",
+                "description": "The id of the entityNameOne",
+                "name": "entityNameOneId",
+                "required": true,
+                "type": "string"
+              },
+              {
+                "in": "body",
+                "name": "entityNameOne",
+                "description": "The entityNameOne to create or update",
+                "required": true,
+                "schema": {
+                  "$ref": "#/definitions/microsoft.graph.entityNameOne"
+                }
+              }
+            ],
+            "responses": {
+              "200": {
+                "description": "entityNameOne created or updated successfully",
+                "schema": {
+                  "$ref": "#/definitions/microsoft.graph.entityNameOne"
+                }
+              }
+            }
+          }
+        }
+      }
+    };
+
+    definitionMap.EntityMap = entityMap;
+    definitionMap.EnumMap = new Map();
+
+    expect(writeSwagger(definitionMap, configEnhanced)).toEqual(expectedSwagger);
+  });
+
+  it('should generate legacy relationship structure for non-enhanced versions', () => {
+    const configLegacy = {
+      ExtensionVersion: "1.0.0",
+      EntityTypes: entityTypes,
+      MetadataFilePath: 'https://example.com',
+      APIVersion: 'v1.0'
+    } as Config;
+
+    const definitionMap: DefinitionMap = new DefinitionMap();
+    const entityMap: EntityMap = new Map<string, EntityType>();
+    const properties: Property[] = [
+      new Property('id', new PrimitiveSwaggerTypeStruct(SwaggerMetaType.String, undefined), '', false, false),
+    ];
+    const rootEntity = new EntityType('entityNameOne', undefined, false, undefined, undefined, undefined, properties, []);
+    entityMap.set('microsoft.graph.entityNameOne', rootEntity);
+
+    const expectedSwagger: Swagger = {
+      "swagger": SwaggerVersion.v2,
+      "info": {
+        "title": "Microsoft Graph",
+        "version": "v1.0"
+      },
+      "schemes": [
+        Scheme.https
+      ],
+      "consumes": [
+        Product.application_json
+      ],
+      "produces": [
+        Product.application_json
+      ],
+      "definitions": {
+        "microsoft.graph.relationshipSemantics": {
+          type: "string",
+          enum: ["append", "replace"]
+        },
+        "microsoft.graph.relationship": {
+          type: "object",
+          properties: {
+            relationshipSemantics: {
+              $ref: "#/definitions/microsoft.graph.relationshipSemantics",
+              description: "Specifies the semantics used by the Microsoft Graph Bicep extension to process the relationships. The 'append' semantics means that the relationship items in the template are added to the existing list. The 'replace' semantics means that the relationship items in the template will replace all existing items in the Entra resource. The default value (if not set) is 'append'"
+            },
+            relationships: {
+              description: "The list of object ids to be included in the relationship.",
+              type: "array",
+              items: {
+                "type": "string"
+              },
+            },
+          },
+          required: ["relationships"]
+        },
+        "microsoft.graph.entityNameOne": {
+          "type": "object",
+          "x-ms-graph-resource": true,
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "",
+              "format": undefined,
+              "readOnly": false
+            }
+          }
+        }
+      },
+      "paths": {
+        "/{rootScope}/providers/Microsoft.Graph/entityNameOnes/{entityNameOneId}": {
+          "put": {
+            "tags": [
+              "entityNameOnes"
+            ],
+            "description": "Create or update a entityNameOne",
+            "operationId": "entityNameOnes_upsert",
+            "consumes": [
+              "application/json"
+            ],
+            "produces": [
+              "application/json"
+            ],
+            "parameters": [
+              {
+                "in": "path",
+                "description": "The id of the entityNameOne",
+                "name": "entityNameOneId",
+                "required": true,
+                "type": "string"
+              },
+              {
+                "in": "body",
+                "name": "entityNameOne",
+                "description": "The entityNameOne to create or update",
+                "required": true,
+                "schema": {
+                  "$ref": "#/definitions/microsoft.graph.entityNameOne"
+                }
+              }
+            ],
+            "responses": {
+              "200": {
+                "description": "entityNameOne created or updated successfully",
+                "schema": {
+                  "$ref": "#/definitions/microsoft.graph.entityNameOne"
+                }
+              }
+            }
+          }
+        }
+      }
+    };
+
+    definitionMap.EntityMap = entityMap;
+    definitionMap.EnumMap = new Map();
+
+    expect(writeSwagger(definitionMap, configLegacy)).toEqual(expectedSwagger);
+  });
 
 });
