@@ -54,6 +54,7 @@ export interface EntityTypeConfig {
   Relationships?: RelationshipConfig,
   RequiredOnWrite?: string[]
   ReadOnly?: string[]
+  PropertyDescriptions?: Record<string, string>
   FilterProperty?: string[]
   CompositeKey?: string[]
   EntitySetPath?: string

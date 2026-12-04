@@ -43,6 +43,11 @@ export const validateReferences = (definitionMap: DefinitionMap, config: Config)
             });
         }
 
+        for (const propertyName of Object.keys(entityType.PropertyDescriptions ?? {})) {
+            if (!entity.Property.some(property => property.Name === propertyName)) {
+                throw new Error(`Property description ${propertyName} from config.yml is not present in ${entityType.Name}`);
+            }
+        }
 
     });
 

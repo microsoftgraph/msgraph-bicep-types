@@ -4,6 +4,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using FluentAssertions;
 using System.Linq;
 using System.Collections.Generic;
+using System.IO;
 using Azure.Bicep.Types.Concrete;
 
 namespace Microsoft.Graph.Bicep.Types.UnitTests
@@ -11,6 +12,19 @@ namespace Microsoft.Graph.Bicep.Types.UnitTests
     [TestClass]
     public class MicrosoftGraphTypeLoaderTests
     {
+        private class VersionedTypeLoader : MicrosoftGraphTypeLoader
+        {
+            private readonly string apiVersion;
+
+            public VersionedTypeLoader(string apiVersion)
+            {
+                this.apiVersion = apiVersion;
+            }
+
+            protected override Stream GetContentStreamAtPath(string path)
+                => base.GetContentStreamAtPath($"microsoftgraph/microsoft.graph/{apiVersion}/1.0.1/{path}");
+        }
+
         private IEnumerable<string> minTypes = new List<string>
         {
             "Microsoft.Graph/applications@beta",
@@ -137,6 +151,47 @@ namespace Microsoft.Graph.Bicep.Types.UnitTests
             {
                 functionsByApiVersion.Keys.Select(x => x.ToLowerInvariant()).Should().OnlyHaveUniqueItems();
             }
+
+        }
+
+        [DataTestMethod]
+        [DataRow("beta")]
+        [DataRow("v1.0")]
+        public void MSGraphTypeLoader_patch_preserves_reads_and_conditional_writes(string apiVersion)
+        {
+            var loader = new VersionedTypeLoader(apiVersion);
+            var index = loader.LoadTypeIndex();
+            var readOnlyProperties = new Dictionary<string, string[]>
+            {
+                ["groups"] = new[] { "isManagementRestricted", "serviceProvisioningErrors" },
+                ["applications"] = new[] { "disabledByMicrosoftStatus", "verifiedPublisher" },
+                ["servicePrincipals"] = new[] { "disabledByMicrosoftStatus" },
+            };
+
+            foreach (var (resourceName, propertyNames) in readOnlyProperties)
+            {
+                var resource = loader.LoadResourceType(index.Resources[$"Microsoft.Graph/{resourceName}@{apiVersion}"]);
+                var body = resource.Body.Type.Should().BeOfType<ObjectType>().Subject;
+                foreach (var propertyName in propertyNames)
+                {
+                    var property = body.Properties[propertyName];
+                    property.Flags.Should().HaveFlag(ObjectTypePropertyFlags.ReadOnly);
+                    property.Flags.Should().NotHaveFlag(ObjectTypePropertyFlags.WriteOnly);
+                    property.Type.Type.Should().NotBeNull();
+                }
+            }
+
+            var servicePrincipal = loader.LoadResourceType(index.Resources[$"Microsoft.Graph/servicePrincipals@{apiVersion}"]);
+            var servicePrincipalBody = servicePrincipal.Body.Type.Should().BeOfType<ObjectType>().Subject;
+            foreach (var propertyName in new[] { "addIns", "appRoles", "homepage", "logoutUrl", "replyUrls", "servicePrincipalNames" })
+            {
+                servicePrincipalBody.Properties[propertyName].Flags.Should().NotHaveFlag(ObjectTypePropertyFlags.ReadOnly);
+            }
+
+            var group = loader.LoadResourceType(index.Resources[$"Microsoft.Graph/groups@{apiVersion}"]);
+            var groupBody = group.Body.Type.Should().BeOfType<ObjectType>().Subject;
+            groupBody.Properties["isManagementRestricted"].Description.Should().Contain(
+                "[restricted management administrative units](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/admin-units-restricted-management)");
         }
     }
 }
