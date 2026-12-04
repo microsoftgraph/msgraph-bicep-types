@@ -50,3 +50,24 @@ From the root folder `/msgraph-bicep-types` run the following PowerShell script 
 ```
 
 After running the scripts the new types will be available in [/generated](./generated) folder.
+
+### Regenerate an existing version from its Swagger snapshot
+
+For an explicitly approved correction to an existing version, update that version's
+YAML configuration and the corresponding versioned Swagger snapshots under both
+`src/swagger-generation/output` and `swagger/specification`. Preserve unrelated
+schema shapes: regenerating historical Swagger from the current metadata can
+introduce unrelated changes.
+
+After building `src/autorest.bicep`, run from `src/generator`:
+
+```powershell
+npm run generate -- --specs-dir ..\..\swagger --single-path microsoftgraph --extension-version 1.0.0
+npm run generate -- --specs-dir ..\..\swagger --single-path microsoftgraph --extension-version 1.1.0-preview
+```
+
+Omitting `--extension-version` retains the default latest-configured-version
+behavior. Explicit selection supports `1.0.0` and `1.1.0-preview` only; older
+versions can have incompatible index shapes. Compare the resulting serialized graphs with the original versions,
+test both API versions, and validate compiler diagnostics and emitted deployment
+inputs before publishing. Source changes do not replace published packages.

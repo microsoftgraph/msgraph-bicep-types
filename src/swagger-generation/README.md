@@ -36,6 +36,7 @@ The configuration file is `config-<beta|v1.0>.yml`. The following settings are a
   - `NavigationProperties` (optional): A list of navigation properties which will follow the behavior specified above. All values must be valid navigation properties of the entity type.
   - `RequiredOnWrite` (optional): A list of properties that are required when writing the entity type. All values must be valid properties of the entity type.
   - `ReadOnly` (optional): A list of properties that are read-only. All values must be valid properties of the entity type.
+  - `PropertyDescriptions` (optional): A map from structural property names to replacement descriptions. Use versioned, evidence-backed overrides when metadata is missing or incorrect. Markdown links and formatting are preserved verbatim. Unknown or excluded property names fail validation. This changes documentation, not mutability or allowed values.
 
 ### Output
 

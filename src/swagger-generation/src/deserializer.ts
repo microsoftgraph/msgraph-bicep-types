@@ -49,7 +49,8 @@ const propertyHandler = (entityConfig: EntityTypeConfig | undefined, rawProperty
   const propertyAttributes: RawPropertyAttributes = rawProperty.$
   const propertyName: string = propertyAttributes.Name
   const isAlternateKey: boolean = propertyName === alternateKey;
-  const propertyDescription: string = getPropertyDescription(rawProperty.Annotation, isAlternateKey);
+  const propertyDescription: string = entityConfig?.PropertyDescriptions?.[propertyName]
+    ?? getPropertyDescription(rawProperty.Annotation, isAlternateKey);
   let propertyType: string = propertyAttributes.Type
   let typedPropertyType: PrimitiveSwaggerTypeStruct | CollectionProperty | string
   const collectionRegex: RegExp = /Collection\((.+)\)/
