@@ -67,6 +67,7 @@ npm run generate -- --specs-dir ..\..\swagger --single-path microsoftgraph --ext
 ```
 
 Omitting `--extension-version` retains the default latest-configured-version
-behavior. Compare the resulting serialized graphs with the original versions,
+behavior. Explicit selection supports `1.0.0` and `1.1.0-preview` only; older
+versions can have incompatible index shapes. Compare the resulting serialized graphs with the original versions,
 test both API versions, and validate compiler diagnostics and emitted deployment
 inputs before publishing. Source changes do not replace published packages.
