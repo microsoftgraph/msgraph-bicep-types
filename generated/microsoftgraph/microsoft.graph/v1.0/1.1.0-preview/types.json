@@ -81,8 +81,8 @@
         "type": {
           "$ref": "#/5"
         },
-        "flags": 0,
-        "description": "Indicates whether the group is a member of a restricted management administrative unit. If not set, the default value is null and the default behavior is false. Read-only. To manage a group member of a restricted management administrative unit, the administrator or calling app must be assigned a Microsoft Entra role at the scope of the restricted management administrative unit."
+        "flags": 2,
+        "description": "Indicates whether the group is a member of a restricted management administrative unit. Read-only. To manage a group member of a restricted management administrative unit, the administrator or calling app must be assigned a Microsoft Entra role at the scope of the restricted management administrative unit. See [restricted management administrative units](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/admin-units-restricted-management)."
       },
       "mail": {
         "type": {
@@ -214,7 +214,7 @@
         "type": {
           "$ref": "#/10"
         },
-        "flags": 0,
+        "flags": 2,
         "description": "Errors published by a federated service describing a nontransient, service-specific error regarding the properties or link from a group object."
       },
       "theme": {
@@ -559,7 +559,7 @@
         "type": {
           "$ref": "#/0"
         },
-        "flags": 0,
+        "flags": 2,
         "description": "Specifies whether Microsoft has disabled the registered application. The possible values are: null (default value), NotDisabled, and DisabledDueToViolationOfServicesAgreement (reasons include suspicious, abusive, or malicious activity, or a violation of the Microsoft Services Agreement)."
       },
       "displayName": {
@@ -734,7 +734,7 @@
         "type": {
           "$ref": "#/69"
         },
-        "flags": 0,
+        "flags": 2,
         "description": "Specifies the verified publisher of the application. For more information about how publisher verification helps support application security, trustworthiness, and compliance, see Publisher verification."
       },
       "web": {
@@ -1835,7 +1835,7 @@
         "type": {
           "$ref": "#/0"
         },
-        "flags": 0,
+        "flags": 2,
         "description": "Specifies whether Microsoft has disabled the registered application. The possible values are: null (default value), NotDisabled, and DisabledDueToViolationOfServicesAgreement (reasons include suspicious, abusive, or malicious activity, or a violation of the Microsoft Services Agreement)."
       },
       "displayName": {

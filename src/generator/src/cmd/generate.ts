@@ -24,6 +24,7 @@ const argsConfig = yargs
   .option('specs-dir', { type: 'string', demandOption: true, desc: 'Path to the specs dir' })
   .option('out-dir', { type: 'string', default: defaultOutDir, desc: 'Output path for generated files' })
   .option('single-path', { type: 'string', default: undefined, desc: 'Only regenerate under a specific file path - e.g. "compute"' })
+  .option('extension-version', { type: 'string', choices: ['1.0.0', '1.1.0-preview'], desc: 'Regenerate the stable or preview extension version instead of the latest version' })
   .option('logging-level', { type: 'string', default: 'warning', choices: ['debug', 'verbose', 'information', 'warning', 'error', 'fatal'] })
   .option('wait-for-debugger', { type: 'boolean', default: false, desc: 'Wait for a C# debugger to be attached before running the Autorest extension' });
 
@@ -45,9 +46,21 @@ executeSynchronous(async () => {
   const logLevel = args['logging-level'];
   const waitForDebugger = args['wait-for-debugger'];
   const singlePath = args['single-path'];
+  const requestedVersion = args['extension-version'];
+  if (requestedVersion) {
+    for (const apiVersion of [ApiVersion.Beta, ApiVersion.V1_0]) {
+      if (!existsSync(path.join(rootDir, 'src', 'swagger-generation', 'configs', apiVersion, `${requestedVersion}.yml`))) {
+        throw new Error(`Unknown extension version ${requestedVersion} for ${apiVersion}`);
+      }
+      extensionConfigForGeneration[apiVersion].version = requestedVersion;
+    }
+  }
 
   // Detect internal generation by checking if output directory contains 'internal'
   const isInternalGeneration = outputBaseDir.includes('internal');
+  if (isInternalGeneration && requestedVersion && requestedVersion !== '1.0.0') {
+    throw new Error('Internal generation only supports extension version 1.0.0');
+  }
   
   // For internal generation, use 1.1.0-preview-internal version consistently
   const effectiveExtensionConfig = isInternalGeneration ? {

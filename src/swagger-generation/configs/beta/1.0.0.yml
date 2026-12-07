@@ -132,6 +132,14 @@ EntityTypes:
       - proxyAddresses
       - renewedDateTime
       - securityIdentifier
+      - serviceProvisioningErrors
+    PropertyDescriptions:
+      isManagementRestricted: >-
+        Indicates whether the group is a member of a restricted management administrative unit.
+        Read-only. To manage a group member of a restricted management administrative unit,
+        the administrator or calling app must be assigned a Microsoft Entra role at the scope
+        of the restricted management administrative unit.
+        See [restricted management administrative units](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/admin-units-restricted-management).
   - Name: microsoft.graph.application
     RootUri: /applications
     Upsertable: true
@@ -145,7 +153,9 @@ EntityTypes:
       - appId
       - certification
       - createdDateTime
+      - disabledByMicrosoftStatus
       - publisherDomain
+      - verifiedPublisher
     Relationships:
       NeedsBatch: true
       BulkLimit: 20
@@ -163,6 +173,7 @@ EntityTypes:
     ReadOnly:
       - applicationTemplateId
       - appOwnerOrganizationId
+      - disabledByMicrosoftStatus
       - signInAudience
     Relationships:
       NeedsBatch: true

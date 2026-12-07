@@ -195,8 +195,8 @@
             },
             "isManagementRestricted": {
               "type": "boolean",
-              "description": "Indicates whether the group is a member of a restricted management administrative unit. If not set, the default value is null and the default behavior is false. Read-only. To manage a group member of a restricted management administrative unit, the administrator or calling app must be assigned a Microsoft Entra role at the scope of the restricted management administrative unit.",
-              "readOnly": false
+              "description": "Indicates whether the group is a member of a restricted management administrative unit. Read-only. To manage a group member of a restricted management administrative unit, the administrator or calling app must be assigned a Microsoft Entra role at the scope of the restricted management administrative unit. See [restricted management administrative units](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/admin-units-restricted-management).",
+              "readOnly": true
             },
             "mail": {
               "type": "string",
@@ -302,7 +302,7 @@
                 "$ref": "#/definitions/microsoft.graph.serviceProvisioningError"
               },
               "description": "Errors published by a federated service describing a nontransient, service-specific error regarding the properties or link from a group object.",
-              "readOnly": false
+              "readOnly": true
             },
             "theme": {
               "type": "string",
@@ -409,7 +409,7 @@
             "disabledByMicrosoftStatus": {
               "type": "string",
               "description": "Specifies whether Microsoft has disabled the registered application. The possible values are: null (default value), NotDisabled, and DisabledDueToViolationOfServicesAgreement (reasons include suspicious, abusive, or malicious activity, or a violation of the Microsoft Services Agreement).",
-              "readOnly": false
+              "readOnly": true
             },
             "displayName": {
               "type": "string",
@@ -558,7 +558,7 @@
             "verifiedPublisher": {
               "$ref": "#/definitions/microsoft.graph.verifiedPublisher",
               "description": "Specifies the verified publisher of the application. For more information about how publisher verification helps support application security, trustworthiness, and compliance, see Publisher verification.",
-              "readOnly": false
+              "readOnly": true
             },
             "web": {
               "$ref": "#/definitions/microsoft.graph.webApplication",
@@ -660,7 +660,7 @@
             "disabledByMicrosoftStatus": {
               "type": "string",
               "description": "Specifies whether Microsoft has disabled the registered application. The possible values are: null (default value), NotDisabled, and DisabledDueToViolationOfServicesAgreement (reasons include suspicious, abusive, or malicious activity, or a violation of the Microsoft Services Agreement).",
-              "readOnly": false
+              "readOnly": true
             },
             "displayName": {
               "type": "string",
