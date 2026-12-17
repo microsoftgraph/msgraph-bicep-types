@@ -148,6 +148,22 @@ ${err}
   // build the type index
   await buildTypeIndex(defaultLogger, outputBaseDir, ApiVersion.Beta, effectiveExtensionConfig);
   await buildTypeIndex(defaultLogger, outputBaseDir, ApiVersion.V1_0, effectiveExtensionConfig);
+
+  // The legacy .NET loader consumes the root index. Keep it on the latest
+  // public types; stable or custom-output generation must not redirect it.
+  if (!requestedVersion && outputBaseDir === defaultOutDir) {
+    const typeFiles: TypeFile[] = [];
+    for (const apiVersion of [ApiVersion.Beta, ApiVersion.V1_0]) {
+      const typesPath = path.join(outputBaseDir, apiVersion, effectiveExtensionConfig[apiVersion].version, 'types.json');
+      typeFiles.push({
+        relativePath: normalizeJsonPath(path.relative(generatedOutDir, typesPath)),
+        types: readTypesJson(await readFile(typesPath, { encoding: 'utf8' })),
+      });
+    }
+    const index = await buildIndex(typeFiles, (log) => logOut(defaultLogger, log));
+    await writeFile(path.join(generatedOutDir, 'index.json'), writeIndexJson(index));
+    await writeFile(path.join(generatedOutDir, 'index.md'), writeIndexMarkdown(index));
+  }
 });
 
 function normalizeJsonPath(jsonPath: string) {
