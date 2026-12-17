@@ -39,6 +39,9 @@ steps:
         New-Item -ItemType Directory -Force $directory | Out-Null
         $compiler = Join-Path $directory "bicep.exe"
         Invoke-WebRequest "https://github.com/Azure/bicep/releases/download/v0.48.1/bicep-win-x64.exe" -OutFile $compiler
+        $expectedHash = "398af294cf16ac4becdbd008a77d148d0e8e91492309a6b60ec911b7e1cab082"
+        $actualHash = (Get-FileHash -LiteralPath $compiler -Algorithm SHA256 -ErrorAction Stop).Hash
+        if ($actualHash -ne $expectedHash) { throw "Bicep CLI SHA256 verification failed." }
         & $compiler --version
         if ($LASTEXITCODE -ne 0) { throw "Bicep CLI installation failed." }
         Write-Host "##vso[task.setvariable variable=BICEP_CLI_PATH]$compiler"
