@@ -24,6 +24,28 @@ The best way to get started with a contribution is to start a dialog with us. So
 * Include deployment correlation id, Microsoft Graph client request id, and deployment timestamp if it's related to deployment failures.
 * Use the "Bug Report" issue template [here](https://github.com/microsoftgraph/msgraph-bicep-types/issues/new/choose) to submit your request.
 
+## Validate generated previous-version types
+
+Generate the stable types and run the focused tests in the existing type-loader suite:
+
+```powershell
+npm run --prefix src\swagger-generation start -- --output ..\..\swagger\specification\microsoftgraph\resource-manager\microsoftgraph
+npm run --prefix src\generator generate -- --specs-dir ..\..\swagger --single-path microsoftgraph --extension-version 1.0.0
+$env:BICEP_CLI_PATH = 'C:\path\to\bicep.exe' # Bicep CLI 0.48.1
+dotnet test src\Microsoft.Graph.Bicep.Types.UnitTests\Microsoft.Graph.Bicep.Types.UnitTests.csproj --filter FullyQualifiedName~PreviousVersionsCompilationTests
+```
+
+CI regenerates both the latest and stable extension types before these tests.
+The compilation tests package the actual embedded public `beta/1.0.0` types
+into a local extension archive; they do not contact a registry or deploy resources.
+They compile existing `resourcePolicyDefinitions/previousVersions` and
+`resourcePolicyBuiltInDefinitions/previousVersions` reads using composite
+`name: '${policyName}/${policyVersion}'` identifiers. `version` is a read-only
+result, not an identifier. Tests also check missing identifiers and read-only
+resource diagnostics (Bicep reports some Graph type violations as warnings).
+Inputs, emitted ARM templates, and diagnostics remain under the test output's
+`artifacts/previousVersions/` directory.
+
 ## Add Quickstart Examples
 
 All quickstart template examples containing Microsoft Graph Bicep types are under [./quickstart-templates](./quickstart-templates). If you would like to contribute to the collection of quickstart examples:

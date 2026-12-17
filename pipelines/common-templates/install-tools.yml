@@ -28,3 +28,17 @@ steps:
     displayName: Install NodeJs
     inputs:
       versionSpec: "18.16.x"
+
+  - task: PowerShell@2
+    displayName: Install Bicep CLI for generated-type compilation tests
+    inputs:
+      targetType: inline
+      pwsh: true
+      script: |
+        $directory = "$(Agent.ToolsDirectory)\bicep\0.48.1"
+        New-Item -ItemType Directory -Force $directory | Out-Null
+        $compiler = Join-Path $directory "bicep.exe"
+        Invoke-WebRequest "https://github.com/Azure/bicep/releases/download/v0.48.1/bicep-win-x64.exe" -OutFile $compiler
+        & $compiler --version
+        if ($LASTEXITCODE -ne 0) { throw "Bicep CLI installation failed." }
+        Write-Host "##vso[task.setvariable variable=BICEP_CLI_PATH]$compiler"

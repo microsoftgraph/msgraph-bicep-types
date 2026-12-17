@@ -3243,6 +3243,85 @@
     "flags": 1
   },
   {
+    "$type": "StringLiteralType",
+    "value": "Microsoft.Graph/resourcePolicyBuiltInDefinitions/previousVersions"
+  },
+  {
+    "$type": "StringLiteralType",
+    "value": "beta"
+  },
+  {
+    "$type": "ObjectType",
+    "name": "Microsoft.Graph/resourcePolicyBuiltInDefinitions/previousVersions",
+    "properties": {
+      "type": {
+        "type": {
+          "$ref": "#/149"
+        },
+        "flags": 10,
+        "description": "The resource type"
+      },
+      "apiVersion": {
+        "type": {
+          "$ref": "#/150"
+        },
+        "flags": 10,
+        "description": "The resource api version"
+      },
+      "name": {
+        "type": {
+          "$ref": "#/0"
+        },
+        "flags": 25,
+        "description": "The name used for Bicep resource identification, of the form '{policyDefinitionUniqueName}/{version}'."
+      },
+      "version": {
+        "type": {
+          "$ref": "#/0"
+        },
+        "flags": 2,
+        "description": "User-supplied but immutable version conforming to semantic versioning. Read-only."
+      },
+      "policy": {
+        "type": {
+          "$ref": "#/0"
+        },
+        "flags": 2,
+        "description": "Stringified version of the Rego policy for this version. Read-only."
+      },
+      "lastModifiedDateTime": {
+        "type": {
+          "$ref": "#/0"
+        },
+        "flags": 2,
+        "description": "Policy last modified date-time. Read-only."
+      },
+      "paramsSchema": {
+        "type": {
+          "$ref": "#/4"
+        },
+        "flags": 2,
+        "description": "Read-only JSON-schema subset that assignment params are validated against. Read-only."
+      },
+      "id": {
+        "type": {
+          "$ref": "#/0"
+        },
+        "flags": 2,
+        "description": "The unique identifier for an entity. Read-only."
+      }
+    }
+  },
+  {
+    "$type": "ResourceType",
+    "name": "Microsoft.Graph/resourcePolicyBuiltInDefinitions/previousVersions@beta",
+    "scopeType": 0,
+    "body": {
+      "$ref": "#/151"
+    },
+    "flags": 1
+  },
+  {
     "$type": "ObjectType",
     "name": "MicrosoftGraphBicepExtensionConfig",
     "properties": {
