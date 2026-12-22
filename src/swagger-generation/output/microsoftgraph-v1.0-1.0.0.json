@@ -1876,6 +1876,13 @@
               "$ref": "#/definitions/microsoft.graph.federatedIdentityCredential"
             }
           }
+        },
+        "x-ms-bicep-parent": {
+          "resourceType": "Microsoft.Graph/applications",
+          "identifierBindings": {
+            "uniqueName": "uniqueName"
+          },
+          "required": false
         }
       }
     },

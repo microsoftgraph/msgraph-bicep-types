@@ -1,7 +1,8 @@
 # Microsoft.Graph @ beta
 
 ## Resource Microsoft.Graph/applications@beta
-* **Valid Scope(s)**: Unknown
+* **Readable Scope(s)**: Tenant, ManagementGroup, Subscription, ResourceGroup, Extension
+* **Writable Scope(s)**: Tenant, ManagementGroup, Subscription, ResourceGroup, Extension
 ### Properties
 * **api**: [MicrosoftGraphApiApplication](#microsoftgraphapiapplication): Specifies settings for an application that implements a web API.
 * **apiVersion**: 'beta' (ReadOnly, DeployTimeConstant): The resource api version
@@ -47,7 +48,8 @@
 * **windows**: [MicrosoftGraphWindowsApplication](#microsoftgraphwindowsapplication): Specifies settings for apps running Microsoft Windows and published in the Microsoft Store or Xbox games store.
 
 ## Resource Microsoft.Graph/applications/federatedIdentityCredentials@beta
-* **Valid Scope(s)**: Unknown
+* **Readable Scope(s)**: Tenant, ManagementGroup, Subscription, ResourceGroup, Extension
+* **Writable Scope(s)**: Tenant, ManagementGroup, Subscription, ResourceGroup, Extension
 ### Properties
 * **apiVersion**: 'beta' (ReadOnly, DeployTimeConstant): The resource api version
 * **audiences**: string[] (Required): The audience that can appear in the external token. This field is mandatory and should be set to api://AzureADTokenExchange for Microsoft Entra ID. It says what Microsoft identity platform should accept in the aud claim in the incoming token. This value represents Microsoft Entra ID in your external identity provider and has no fixed value across identity providers - you may need to create a new application registration in your identity provider to serve as the audience of this token. This field can only accept a single value and has a limit of 600 characters. Required.
@@ -56,11 +58,13 @@
 * **id**: string (ReadOnly): The unique identifier for an entity. Read-only.
 * **issuer**: string (Required): The URL of the external identity provider and must match the issuer claim of the external token being exchanged. The combination of the values of issuer and subject must be unique on the app. It has a limit of 600 characters. Required.
 * **name**: string (Required, Identifier): The unique identifier for the federated identity credential, which has a limit of 120 characters and must be URL friendly. It is immutable once created. Alternate key. Required. Not nullable.
+* **parent**: resource (Microsoft.Graph/applications) (WriteOnly, DeployTimeConstant, Identifier): The containing resource. Only its identifying properties are sent to the provider.
 * **subject**: string: Nullable. Defaults to null if not set. The identifier of the external software workload within the external identity provider. Like the audience value, it has no fixed format, as each identity provider uses their own - sometimes a GUID, sometimes a colon delimited identifier, sometimes arbitrary strings. The value here must match the sub claim within the token presented to Microsoft Entra ID. The combination of issuer and subject must be unique on the app. It has a limit of 600 characters. If subject is defined, claimsMatchingExpression must be null.
 * **type**: 'Microsoft.Graph/applications/federatedIdentityCredentials' (ReadOnly, DeployTimeConstant): The resource type
 
 ## Resource Microsoft.Graph/appRoleAssignedTo@beta
-* **Valid Scope(s)**: Unknown
+* **Readable Scope(s)**: Tenant, ManagementGroup, Subscription, ResourceGroup, Extension
+* **Writable Scope(s)**: Tenant, ManagementGroup, Subscription, ResourceGroup, Extension
 ### Properties
 * **apiVersion**: 'beta' (ReadOnly, DeployTimeConstant): The resource api version
 * **appRoleId**: string {minLength: 36, maxLength: 36, pattern: "^[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$"} (Required): The identifier (id) for the app role that is assigned to the principal. This app role must be exposed in the appRoles property on the resource application's service principal (resourceId). If the resource application hasn't declared any app roles, a default app role ID of 00000000-0000-0000-0000-000000000000 can be specified to signal that the principal is assigned to the resource app without any specific app roles. Required on create.
@@ -75,7 +79,8 @@
 * **type**: 'Microsoft.Graph/appRoleAssignedTo' (ReadOnly, DeployTimeConstant): The resource type
 
 ## Resource Microsoft.Graph/groups@beta
-* **Valid Scope(s)**: Unknown
+* **Readable Scope(s)**: Tenant, ManagementGroup, Subscription, ResourceGroup, Extension
+* **Writable Scope(s)**: Tenant, ManagementGroup, Subscription, ResourceGroup, Extension
 ### Properties
 * **apiVersion**: 'beta' (ReadOnly, DeployTimeConstant): The resource api version
 * **classification**: string: Describes a classification for the group (such as low, medium or high business impact).
@@ -122,7 +127,8 @@
 * **writebackConfiguration**: [MicrosoftGraphGroupWritebackConfiguration](#microsoftgraphgroupwritebackconfiguration): Specifies whether or not a group is configured to write back group object properties to on-premises Active Directory. These properties are used when group writeback is configured in the Microsoft Entra Connect sync client.
 
 ## Resource Microsoft.Graph/oauth2PermissionGrants@beta
-* **Valid Scope(s)**: Unknown
+* **Readable Scope(s)**: Tenant, ManagementGroup, Subscription, ResourceGroup, Extension
+* **Writable Scope(s)**: Tenant, ManagementGroup, Subscription, ResourceGroup, Extension
 ### Properties
 * **apiVersion**: 'beta' (ReadOnly, DeployTimeConstant): The resource api version
 * **clientId**: string (Required): The object id (not appId) of the client service principal for the application that is authorized to act on behalf of a signed-in user when accessing an API. Required.
@@ -134,7 +140,8 @@
 * **type**: 'Microsoft.Graph/oauth2PermissionGrants' (ReadOnly, DeployTimeConstant): The resource type
 
 ## Resource Microsoft.Graph/resourcePolicyAssignments@beta
-* **Valid Scope(s)**: Unknown
+* **Readable Scope(s)**: Tenant, ManagementGroup, Subscription, ResourceGroup, Extension
+* **Writable Scope(s)**: Tenant, ManagementGroup, Subscription, ResourceGroup, Extension
 ### Properties
 * **apiVersion**: 'beta' (ReadOnly, DeployTimeConstant): The resource api version
 * **assignedPolicy**: [MicrosoftGraphAssignedPolicyReference](#microsoftgraphassignedpolicyreference): The policy definition that is assigned.
@@ -149,8 +156,9 @@
 * **type**: 'Microsoft.Graph/resourcePolicyAssignments' (ReadOnly, DeployTimeConstant): The resource type
 * **uniqueName**: string (Required, DeployTimeConstant, Identifier): User-supplied but immutable name. Serves as the key and alternate key for upsert addressing.
 
-## Resource Microsoft.Graph/resourcePolicyBuiltInDefinitions@beta (ReadOnly)
-* **Valid Scope(s)**: Unknown
+## Resource Microsoft.Graph/resourcePolicyBuiltInDefinitions@beta
+* **Readable Scope(s)**: Tenant, ManagementGroup, Subscription, ResourceGroup, Extension
+* **Writable Scope(s)**: None
 ### Properties
 * **apiVersion**: 'beta' (ReadOnly, DeployTimeConstant): The resource api version
 * **category**: string (ReadOnly): Category name specified in the Rego policy, used to enable filtering during enumeration. Defaults to 'general'. Read-only.
@@ -166,20 +174,22 @@
 * **uniqueName**: string (Required, DeployTimeConstant, Identifier): User-supplied but immutable primary key of the policy definition. Used for upsert addressing. 128 alphanumeric unicode, '_' and '-'.
 * **version**: string (ReadOnly): Policy definition version using a semantic versioning scheme. Read-only.
 
-## Resource Microsoft.Graph/resourcePolicyBuiltInDefinitions/previousVersions@beta (ReadOnly)
-* **Valid Scope(s)**: Unknown
+## Resource Microsoft.Graph/resourcePolicyBuiltInDefinitions/previousVersions@beta
+* **Readable Scope(s)**: Tenant, ManagementGroup, Subscription, ResourceGroup, Extension
+* **Writable Scope(s)**: None
 ### Properties
 * **apiVersion**: 'beta' (ReadOnly, DeployTimeConstant): The resource api version
 * **id**: string (ReadOnly): The unique identifier for an entity. Read-only.
 * **lastModifiedDateTime**: string (ReadOnly): Policy last modified date-time. Read-only.
 * **paramsSchema**: any (ReadOnly): Read-only JSON-schema subset that assignment params are validated against. Read-only.
+* **parent**: resource (Microsoft.Graph/resourcePolicyBuiltInDefinitions) (Required, WriteOnly, DeployTimeConstant, Identifier): The containing resource. Only its identifying properties are sent to the provider.
 * **policy**: string (ReadOnly): Stringified version of the Rego policy for this version. Read-only.
-* **policyDefinitionUniqueName**: string (Required, DeployTimeConstant, Identifier): The unique name of the containing custom or built-in resource policy definition. Required for addressing this previous version.
 * **type**: 'Microsoft.Graph/resourcePolicyBuiltInDefinitions/previousVersions' (ReadOnly, DeployTimeConstant): The resource type
 * **version**: string (Required, DeployTimeConstant, Identifier): The natural Graph version key conforming to semantic versioning. This remains the leaf version on readback, without a parent prefix.
 
 ## Resource Microsoft.Graph/resourcePolicyConfiguration@beta
-* **Valid Scope(s)**: Unknown
+* **Readable Scope(s)**: Tenant, ManagementGroup, Subscription, ResourceGroup, Extension
+* **Writable Scope(s)**: Tenant, ManagementGroup, Subscription, ResourceGroup, Extension
 ### Properties
 * **apiVersion**: 'beta' (ReadOnly, DeployTimeConstant): The resource api version
 * **id**: string (ReadOnly): The unique identifier for an entity. Read-only.
@@ -189,7 +199,8 @@
 * **type**: 'Microsoft.Graph/resourcePolicyConfiguration' (ReadOnly, DeployTimeConstant): The resource type
 
 ## Resource Microsoft.Graph/resourcePolicyDefinitions@beta
-* **Valid Scope(s)**: Unknown
+* **Readable Scope(s)**: Tenant, ManagementGroup, Subscription, ResourceGroup, Extension
+* **Writable Scope(s)**: Tenant, ManagementGroup, Subscription, ResourceGroup, Extension
 ### Properties
 * **apiVersion**: 'beta' (ReadOnly, DeployTimeConstant): The resource api version
 * **category**: string (ReadOnly): Category name specified in the Rego policy, used to enable filtering during enumeration. Defaults to 'general'. Read-only.
@@ -205,20 +216,22 @@
 * **uniqueName**: string (Required, DeployTimeConstant, Identifier): User-supplied but immutable primary key of the policy definition. Used for upsert addressing. 128 alphanumeric unicode, '_' and '-'.
 * **version**: string (ReadOnly): Policy definition version using a semantic versioning scheme. Read-only.
 
-## Resource Microsoft.Graph/resourcePolicyDefinitions/previousVersions@beta (ReadOnly)
-* **Valid Scope(s)**: Unknown
+## Resource Microsoft.Graph/resourcePolicyDefinitions/previousVersions@beta
+* **Readable Scope(s)**: Tenant, ManagementGroup, Subscription, ResourceGroup, Extension
+* **Writable Scope(s)**: None
 ### Properties
 * **apiVersion**: 'beta' (ReadOnly, DeployTimeConstant): The resource api version
 * **id**: string (ReadOnly): The unique identifier for an entity. Read-only.
 * **lastModifiedDateTime**: string (ReadOnly): Policy last modified date-time. Read-only.
 * **paramsSchema**: any (ReadOnly): Read-only JSON-schema subset that assignment params are validated against. Read-only.
+* **parent**: resource (Microsoft.Graph/resourcePolicyDefinitions) (Required, WriteOnly, DeployTimeConstant, Identifier): The containing resource. Only its identifying properties are sent to the provider.
 * **policy**: string (ReadOnly): Stringified version of the Rego policy for this version. Read-only.
-* **policyDefinitionUniqueName**: string (Required, DeployTimeConstant, Identifier): The unique name of the containing custom or built-in resource policy definition. Required for addressing this previous version.
 * **type**: 'Microsoft.Graph/resourcePolicyDefinitions/previousVersions' (ReadOnly, DeployTimeConstant): The resource type
 * **version**: string (Required, DeployTimeConstant, Identifier): The natural Graph version key conforming to semantic versioning. This remains the leaf version on readback, without a parent prefix.
 
-## Resource Microsoft.Graph/resourcePolicyFederatedIdentityCredentialSubject@beta (ReadOnly)
-* **Valid Scope(s)**: Unknown
+## Resource Microsoft.Graph/resourcePolicyFederatedIdentityCredentialSubject@beta
+* **Readable Scope(s)**: Tenant, ManagementGroup, Subscription, ResourceGroup, Extension
+* **Writable Scope(s)**: None
 ### Properties
 * **apiVersion**: 'beta' (ReadOnly, DeployTimeConstant): The resource api version
 * **appId**: string (Required, DeployTimeConstant, Identifier): The application (client) ID for which to compute the federated identity credential subject.
@@ -226,7 +239,8 @@
 * **value**: string (ReadOnly): The computed federated identity credential subject. Read-only.
 
 ## Resource Microsoft.Graph/servicePrincipals@beta
-* **Valid Scope(s)**: Unknown
+* **Readable Scope(s)**: Tenant, ManagementGroup, Subscription, ResourceGroup, Extension
+* **Writable Scope(s)**: Tenant, ManagementGroup, Subscription, ResourceGroup, Extension
 ### Properties
 * **accountEnabled**: bool: true if the service principal account is enabled; otherwise, false. If set to false, then no users are able to sign in to this app, even if they're assigned to it.
 * **addIns**: [MicrosoftGraphAddIn](#microsoftgraphaddin)[]: Defines custom behavior that a consuming service can use to call an app in specific contexts. For example, applications that can render file streams may set the addIns property for its 'FileHandler' functionality. This lets services like Microsoft 365 call the application in the context of a document the user is working on.
@@ -269,8 +283,9 @@
 * **type**: 'Microsoft.Graph/servicePrincipals' (ReadOnly, DeployTimeConstant): The resource type
 * **verifiedPublisher**: [MicrosoftGraphVerifiedPublisher](#microsoftgraphverifiedpublisher): Specifies the verified publisher of the application that's linked to this service principal.
 
-## Resource Microsoft.Graph/users@beta (ReadOnly)
-* **Valid Scope(s)**: Unknown
+## Resource Microsoft.Graph/users@beta
+* **Readable Scope(s)**: Tenant, ManagementGroup, Subscription, ResourceGroup, Extension
+* **Writable Scope(s)**: None
 ### Properties
 * **apiVersion**: 'beta' (ReadOnly, DeployTimeConstant): The resource api version
 * **businessPhones**: string[] (ReadOnly): The telephone numbers for the user. Only one number can be set for this property. Read-only for users synced from on-premises directory.

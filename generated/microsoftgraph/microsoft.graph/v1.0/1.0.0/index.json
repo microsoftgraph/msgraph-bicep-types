@@ -10,16 +10,16 @@
       "$ref": "types.json#/92"
     },
     "Microsoft.Graph/applications/federatedIdentityCredentials@v1.0": {
-      "$ref": "types.json#/97"
+      "$ref": "types.json#/98"
     },
     "Microsoft.Graph/oauth2PermissionGrants@v1.0": {
-      "$ref": "types.json#/101"
+      "$ref": "types.json#/102"
     },
     "Microsoft.Graph/appRoleAssignedTo@v1.0": {
-      "$ref": "types.json#/105"
+      "$ref": "types.json#/106"
     },
     "Microsoft.Graph/users@v1.0": {
-      "$ref": "types.json#/110"
+      "$ref": "types.json#/111"
     }
   },
   "resourceFunctions": {},
@@ -28,7 +28,7 @@
     "version": "1.0.0",
     "isSingleton": false,
     "configurationType": {
-      "$ref": "types.json#/111"
+      "$ref": "types.json#/112"
     }
   }
 }

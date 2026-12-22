@@ -1,19 +1,28 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+// Requires coordinated native-parent types, compiler, and runtime support; see README.md.
 extension 'br:mcr.microsoft.com/bicep/extensions/microsoftgraph/beta:1.0.0'
 
-param policyDefinitionUniqueName string = 'test-policy'
-param builtInPolicyDefinitionUniqueName string = 'test-built-in-policy'
-param policyVersion string = '1.2.3'
+param policyDefinitionUniqueName string = 'synthetic-policy'
+param builtInPolicyDefinitionUniqueName string = 'synthetic-policy'
+param policyVersion string = '1.0.0'
+
+resource customDefinition 'Microsoft.Graph/resourcePolicyDefinitions@beta' existing = {
+  uniqueName: policyDefinitionUniqueName
+}
+
+resource builtinDefinition 'Microsoft.Graph/resourcePolicyBuiltInDefinitions@beta' existing = {
+  uniqueName: builtInPolicyDefinitionUniqueName
+}
 
 resource custom 'Microsoft.Graph/resourcePolicyDefinitions/previousVersions@beta' existing = {
-  policyDefinitionUniqueName: policyDefinitionUniqueName
+  parent: customDefinition
   version: policyVersion
 }
 
 resource builtin 'Microsoft.Graph/resourcePolicyBuiltInDefinitions/previousVersions@beta' existing = {
-  policyDefinitionUniqueName: builtInPolicyDefinitionUniqueName
+  parent: builtinDefinition
   version: policyVersion
 }
 

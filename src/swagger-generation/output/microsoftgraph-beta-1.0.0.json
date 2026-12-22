@@ -1923,15 +1923,10 @@
         {
           "type": "object",
           "properties": {
-            "policyDefinitionUniqueName": {
-              "type": "string",
-              "description": "The unique name of the containing custom or built-in resource policy definition. Required for addressing this previous version.",
-              "x-ms-graph-key": true,
-              "x-constant-key": true
-            },
             "version": {
               "type": "string",
               "description": "The natural Graph version key conforming to semantic versioning. This remains the leaf version on readback, without a parent prefix.",
+              "readOnly": true,
               "x-ms-graph-key": true,
               "x-constant-key": true
             },
@@ -1953,7 +1948,6 @@
             }
           },
           "required": [
-            "policyDefinitionUniqueName",
             "version"
           ],
           "x-ms-graph-resource": true
@@ -2264,6 +2258,13 @@
               "$ref": "#/definitions/microsoft.graph.federatedIdentityCredential"
             }
           }
+        },
+        "x-ms-bicep-parent": {
+          "resourceType": "Microsoft.Graph/applications",
+          "identifierBindings": {
+            "uniqueName": "uniqueName"
+          },
+          "required": false
         }
       }
     },
@@ -2687,6 +2688,13 @@
               "$ref": "#/definitions/microsoft.graph.resourcePolicyDefinitionVersion"
             }
           }
+        },
+        "x-ms-bicep-parent": {
+          "resourceType": "Microsoft.Graph/resourcePolicyDefinitions",
+          "identifierBindings": {
+            "policyDefinitionUniqueName": "uniqueName"
+          },
+          "required": true
         }
       }
     },
@@ -3277,6 +3285,13 @@
               "$ref": "#/definitions/microsoft.graph.resourcePolicyDefinitionVersion"
             }
           }
+        },
+        "x-ms-bicep-parent": {
+          "resourceType": "Microsoft.Graph/resourcePolicyBuiltInDefinitions",
+          "identifierBindings": {
+            "policyDefinitionUniqueName": "uniqueName"
+          },
+          "required": true
         }
       }
     }

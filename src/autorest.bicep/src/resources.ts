@@ -3,9 +3,12 @@
 
 import { ChoiceSchema, CodeModel, ComplexSchema, HttpMethod, HttpParameter, HttpRequest, HttpResponse, ImplementationLocation, isObjectSchema, ObjectSchema, Operation, Parameter, ParameterLocation, Request, Response, Schema, SchemaResponse, SealedChoiceSchema, Metadata } from "@autorest/codemodel";
 import { Channel, AutorestExtensionHost } from "@autorest/extension-base";
-import { keys, Dictionary, values, groupBy, uniqBy, chain, flatten } from 'lodash';
+import { keys, Dictionary, values, groupBy, uniqBy, chain, flatten, isEqual } from 'lodash';
 import { success, failure, Result } from './utils';
 import { ScopeType } from "bicep-types";
+
+// Keep the Swagger parser's legacy unknown-scope sentinel until type serialization.
+const UnknownScope = ScopeType.None;
 
 export interface ResourceDescriptor {
   scopeType: ScopeType;
@@ -14,6 +17,41 @@ export interface ResourceDescriptor {
   apiVersion: string;
   constantName?: string;
   readonlyScopes?: ScopeType;
+  parent?: ResourceParentDefinition;
+}
+
+export interface ResourceParentDefinition {
+  resourceType: string;
+  identifierBindings: Record<string, string>;
+  required: boolean;
+}
+
+export function parseResourceParent(value: unknown): ResourceParentDefinition | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error('x-ms-bicep-parent must be an object.');
+  }
+
+  const parent = value as Record<string, unknown>;
+  if (typeof parent.resourceType !== 'string' || !parent.resourceType.includes('/') ||
+      typeof parent.required !== 'boolean' || !parent.identifierBindings ||
+      typeof parent.identifierBindings !== 'object' || Array.isArray(parent.identifierBindings)) {
+    throw new Error('x-ms-bicep-parent requires resourceType, required and identifierBindings.');
+  }
+  const identifierBindings: Record<string, string> = {};
+  for (const [wireProperty, parentProperty] of Object.entries(parent.identifierBindings)) {
+    if (!wireProperty || typeof parentProperty !== 'string' || !parentProperty ||
+        wireProperty === 'parent' || wireProperty === 'type' || wireProperty === 'apiVersion') {
+      throw new Error('Parent identifier bindings must map wire properties to named parent identifiers.');
+    }
+    identifierBindings[wireProperty] = parentProperty;
+  }
+  if (Object.keys(identifierBindings).length === 0) {
+    throw new Error('Parent identifier bindings cannot be empty.');
+  }
+  return { resourceType: parent.resourceType, identifierBindings, required: parent.required };
 }
 
 export interface ProviderDefinition {
@@ -383,6 +421,12 @@ export function getProviderDefinitions(codeModel: CodeModel, host: AutorestExten
       }
 
       for (const descriptor of parseResult.value) {
+        const putParent = parseResourceParent(putOperation?.extensions?.['x-ms-bicep-parent']);
+        const getParent = parseResourceParent(getOperation?.extensions?.['x-ms-bicep-parent']);
+        if (putParent && getParent && !isEqual(putParent, getParent)) {
+          throw new Error(`GET and PUT parent bindings disagree for '${lcPath}'.`);
+        }
+        descriptor.parent = putParent ?? getParent;
         addProviderDefinition(descriptor.namespace);
 
         const resource: ResourceDefinition = {
@@ -722,14 +766,14 @@ export function getProviderDefinitions(codeModel: CodeModel, host: AutorestExten
     }
 
     // ambiguous - without any further information, we have to assume 'all'
-    return ScopeType.Unknown;
+    return UnknownScope;
   }
 
   function mergeScopes(scopeA: ScopeType, scopeB: ScopeType) {
     // We have to assume any (unknown) scope if either scope is unknown
     // Bitwise OR will not handle this case correctly as 'unknown' is 0.
-    if (scopeA == ScopeType.Unknown || scopeB == ScopeType.Unknown) {
-      return ScopeType.Unknown;
+    if (scopeA == UnknownScope || scopeB == UnknownScope) {
+      return UnknownScope;
     }
 
     return scopeA | scopeB;
@@ -745,9 +789,9 @@ export function getProviderDefinitions(codeModel: CodeModel, host: AutorestExten
       return readonlyScopes !== undefined ? scopes ^ readonlyScopes : scopes;
     }
     const mergedScopes = mergeScopes(currentScopes, newScopes);
-    if (mergedScopes === ScopeType.Unknown) {
+    if (mergedScopes === UnknownScope) {
       const writingPermittedSomewhere = currentScopes !== currentReadonlyScopes || newScopes !== newReadonlyScopes;
-      return writingPermittedSomewhere ? undefined : ScopeType.Unknown;
+      return writingPermittedSomewhere ? undefined : UnknownScope;
     }
 
     const mergedWritableScopes = writableScopes(currentScopes, currentReadonlyScopes) | writableScopes(newScopes, newReadonlyScopes);
