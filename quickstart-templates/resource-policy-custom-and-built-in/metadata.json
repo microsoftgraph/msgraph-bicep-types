@@ -1,0 +1,12 @@
+{
+    "$schema": "https://aka.ms/azure-quickstart-templates-metadata-schema#",
+    "type": "QuickStart",
+    "itemDisplayName": "Create and assign custom and built-in resource policies",
+    "description": "This template creates a custom Microsoft Entra resource policy from a local Rego file and assigns it, then reads and assigns a built-in application naming policy. The custom policy requires an initial application owner. Both assignments default to report-only mode.",
+    "summary": "Deploy custom and built-in Microsoft Entra resource policy assignments with Bicep.",
+    "githubUsername": "dkershaw10",
+    "docOwner": "dkershaw10",
+    "dateUpdated": "2026-12-22",
+    "validationType": "Manual",
+    "languages": ["bicep"]
+}
