@@ -172,11 +172,11 @@
 * **apiVersion**: 'beta' (ReadOnly, DeployTimeConstant): The resource api version
 * **id**: string (ReadOnly): The unique identifier for an entity. Read-only.
 * **lastModifiedDateTime**: string (ReadOnly): Policy last modified date-time. Read-only.
-* **name**: string (Required, DeployTimeConstant, Identifier): The name used for Bicep resource identification, of the form '{policyDefinitionUniqueName}/{version}'.
 * **paramsSchema**: any (ReadOnly): Read-only JSON-schema subset that assignment params are validated against. Read-only.
 * **policy**: string (ReadOnly): Stringified version of the Rego policy for this version. Read-only.
+* **policyDefinitionUniqueName**: string (Required, DeployTimeConstant, Identifier): The unique name of the containing custom or built-in resource policy definition. Required for addressing this previous version.
 * **type**: 'Microsoft.Graph/resourcePolicyBuiltInDefinitions/previousVersions' (ReadOnly, DeployTimeConstant): The resource type
-* **version**: string (ReadOnly): User-supplied but immutable version conforming to semantic versioning. Read-only.
+* **version**: string (Required, DeployTimeConstant, Identifier): The natural Graph version key conforming to semantic versioning. This remains the leaf version on readback, without a parent prefix.
 
 ## Resource Microsoft.Graph/resourcePolicyConfiguration@beta
 * **Valid Scope(s)**: Unknown
@@ -211,11 +211,11 @@
 * **apiVersion**: 'beta' (ReadOnly, DeployTimeConstant): The resource api version
 * **id**: string (ReadOnly): The unique identifier for an entity. Read-only.
 * **lastModifiedDateTime**: string (ReadOnly): Policy last modified date-time. Read-only.
-* **name**: string (Required, DeployTimeConstant, Identifier): The name used for Bicep resource identification, of the form '{policyDefinitionUniqueName}/{version}'.
 * **paramsSchema**: any (ReadOnly): Read-only JSON-schema subset that assignment params are validated against. Read-only.
 * **policy**: string (ReadOnly): Stringified version of the Rego policy for this version. Read-only.
+* **policyDefinitionUniqueName**: string (Required, DeployTimeConstant, Identifier): The unique name of the containing custom or built-in resource policy definition. Required for addressing this previous version.
 * **type**: 'Microsoft.Graph/resourcePolicyDefinitions/previousVersions' (ReadOnly, DeployTimeConstant): The resource type
-* **version**: string (ReadOnly): User-supplied but immutable version conforming to semantic versioning. Read-only.
+* **version**: string (Required, DeployTimeConstant, Identifier): The natural Graph version key conforming to semantic versioning. This remains the leaf version on readback, without a parent prefix.
 
 ## Resource Microsoft.Graph/resourcePolicyFederatedIdentityCredentialSubject@beta (ReadOnly)
 * **Valid Scope(s)**: Unknown

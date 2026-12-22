@@ -1923,16 +1923,17 @@
         {
           "type": "object",
           "properties": {
-            "name": {
+            "policyDefinitionUniqueName": {
               "type": "string",
-              "description": "The name used for Bicep resource identification, of the form '{policyDefinitionUniqueName}/{version}'.",
+              "description": "The unique name of the containing custom or built-in resource policy definition. Required for addressing this previous version.",
               "x-ms-graph-key": true,
               "x-constant-key": true
             },
             "version": {
               "type": "string",
-              "description": "User-supplied but immutable version conforming to semantic versioning. Read-only.",
-              "readOnly": true
+              "description": "The natural Graph version key conforming to semantic versioning. This remains the leaf version on readback, without a parent prefix.",
+              "x-ms-graph-key": true,
+              "x-constant-key": true
             },
             "policy": {
               "type": "string",
@@ -1951,6 +1952,10 @@
               "readOnly": true
             }
           },
+          "required": [
+            "policyDefinitionUniqueName",
+            "version"
+          ],
           "x-ms-graph-resource": true
         }
       ]

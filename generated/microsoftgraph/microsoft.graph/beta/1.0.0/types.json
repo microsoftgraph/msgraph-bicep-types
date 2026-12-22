@@ -3075,19 +3075,19 @@
         "flags": 10,
         "description": "The resource api version"
       },
-      "name": {
+      "policyDefinitionUniqueName": {
         "type": {
           "$ref": "#/0"
         },
         "flags": 25,
-        "description": "The name used for Bicep resource identification, of the form '{policyDefinitionUniqueName}/{version}'."
+        "description": "The unique name of the containing custom or built-in resource policy definition. Required for addressing this previous version."
       },
       "version": {
         "type": {
           "$ref": "#/0"
         },
-        "flags": 2,
-        "description": "User-supplied but immutable version conforming to semantic versioning. Read-only."
+        "flags": 25,
+        "description": "The natural Graph version key conforming to semantic versioning. This remains the leaf version on readback, without a parent prefix."
       },
       "policy": {
         "type": {
@@ -3268,19 +3268,19 @@
         "flags": 10,
         "description": "The resource api version"
       },
-      "name": {
+      "policyDefinitionUniqueName": {
         "type": {
           "$ref": "#/0"
         },
         "flags": 25,
-        "description": "The name used for Bicep resource identification, of the form '{policyDefinitionUniqueName}/{version}'."
+        "description": "The unique name of the containing custom or built-in resource policy definition. Required for addressing this previous version."
       },
       "version": {
         "type": {
           "$ref": "#/0"
         },
-        "flags": 2,
-        "description": "User-supplied but immutable version conforming to semantic versioning. Read-only."
+        "flags": 25,
+        "description": "The natural Graph version key conforming to semantic versioning. This remains the leaf version on readback, without a parent prefix."
       },
       "policy": {
         "type": {

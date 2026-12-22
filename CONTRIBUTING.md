@@ -26,10 +26,15 @@ The best way to get started with a contribution is to start a dialog with us. So
 
 ## Validate generated previous-version types
 
-Generate the stable types and run the focused tests in the existing type-loader suite:
+Apply the versioned Swagger additions, generate the stable types, and run the
+focused tests in the existing type-loader suite. For an existing-version
+correction, avoid regenerating historical Swagger from current CSDL:
 
 ```powershell
-npm run --prefix src\swagger-generation start -- --output ..\..\swagger\specification\microsoftgraph\resource-manager\microsoftgraph
+Push-Location src\swagger-generation
+.\node_modules\.bin\ts-node.cmd -e "import { applyVersionedSwaggerAdditions } from './src/swaggerAdditions'; applyVersionedSwaggerAdditions('../../swagger/specification/microsoftgraph/resource-manager/microsoftgraph');"
+Pop-Location
+npm run --prefix src\autorest.bicep build
 npm run --prefix src\generator generate -- --specs-dir ..\..\swagger --single-path microsoftgraph --extension-version 1.0.0
 $env:BICEP_CLI_PATH = 'C:\path\to\bicep.exe' # Bicep CLI 0.48.1
 dotnet test src\Microsoft.Graph.Bicep.Types.UnitTests\Microsoft.Graph.Bicep.Types.UnitTests.csproj --filter FullyQualifiedName~PreviousVersionsCompilationTests
@@ -39,12 +44,24 @@ CI regenerates both the latest and stable extension types before these tests.
 The compilation tests package the actual embedded public `beta/1.0.0` types
 into a local extension archive; they do not contact a registry or deploy resources.
 They compile existing `resourcePolicyDefinitions/previousVersions` and
-`resourcePolicyBuiltInDefinitions/previousVersions` reads using composite
-`name: '${policyName}/${policyVersion}'` identifiers. `version` is a read-only
-result, not an identifier. Tests also check missing identifiers and read-only
-resource diagnostics (Bicep reports some Graph type violations as warnings).
-Inputs, emitted ARM templates, and diagnostics remain under the test output's
-`artifacts/previousVersions/` directory.
+`resourcePolicyBuiltInDefinitions/previousVersions` reads using two explicit,
+required identifiers: `policyDefinitionUniqueName` and the natural leaf `version`.
+There is no `name`, implicit native parent, or legacy composite-name fallback.
+Both identifiers are readable; `version` remains the leaf on readback.
+`policy`, `paramsSchema`, `lastModifiedDateTime`, and `id` remain read-only.
+Tests check missing identifiers, unsupported legacy/native-parent properties,
+read-only outputs, and non-`existing` resource diagnostics. Bicep 0.48.1 reports
+missing identifiers, unsupported properties, and non-`existing` Graph resources
+as warnings; these diagnostics do not guarantee a nonzero compiler exit.
+The runtime must independently reject invalid selectors and writes.
+
+The tests also compile the [two-parent quickstart](quickstart-templates/read-resource-policy-previous-versions/main.bicep)
+against the actual embedded generated types, replacing only its registry
+reference with a local extension archive. Inputs, emitted ARM templates
+(including `previousVersions-both-parents.json` with `custom` and `builtin`
+symbols), and diagnostics remain under the test output's
+`artifacts/previousVersions/` directory. This is offline compilation, not a live
+deployment or verification of a published registry package.
 
 ## Add Quickstart Examples
 
