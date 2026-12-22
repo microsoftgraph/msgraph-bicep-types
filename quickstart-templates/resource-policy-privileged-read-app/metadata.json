@@ -1,0 +1,12 @@
+{
+    "$schema": "https://aka.ms/azure-quickstart-templates-metadata-schema#",
+    "type": "QuickStart",
+    "itemDisplayName": "Configure a resource policy privileged-read app",
+    "description": "This template creates a single-tenant application, service principal, federated identity credential, and selected Microsoft Graph application-permission grants, then configures the application for privileged reads by Microsoft Entra resource policy via the fetchAsPolicy() Rego function. It uses the native Graph Bicep resource to obtain the credential subject without creating a secret.",
+    "summary": "Configure a secretless privileged-read app for Microsoft Entra resource policy.",
+    "githubUsername": "dkershaw10",
+    "docOwner": "dkershaw10",
+    "dateUpdated": "2026-12-22",
+    "validationType": "Manual",
+    "languages": ["bicep"]
+}
