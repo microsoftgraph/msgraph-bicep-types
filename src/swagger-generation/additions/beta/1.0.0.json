@@ -171,16 +171,13 @@
         {
           "type": "object",
           "properties": {
-            "name": {
-              "type": "string",
-              "description": "The name used for Bicep resource identification, of the form '{policyDefinitionUniqueName}/{version}'.",
-              "x-ms-graph-key": true,
-              "x-constant-key": true
-            },
             "version": {
               "type": "string",
-              "description": "User-supplied but immutable version conforming to semantic versioning. Read-only.",
-              "readOnly": true
+              "description": "The fully qualified previous-version identifier '<parentUniqueName>/<version>'. Required in both nested and standalone declarations; the parent property is not supported.",
+              "pattern": "^[^/\\\\?#\\s]+/[^/\\\\?#\\s]+$",
+              "readOnly": true,
+              "x-ms-graph-key": true,
+              "x-constant-key": true
             },
             "policy": {
               "type": "string",
@@ -199,6 +196,9 @@
               "readOnly": true
             }
           },
+          "required": [
+            "version"
+          ],
           "x-ms-graph-resource": true
         }
       ]
@@ -1101,6 +1101,99 @@
                   }
                 }
               }
+            }
+          }
+        }
+      }
+    },
+    "/{rootScope}/providers/Microsoft.Graph/resourcePolicyBuiltInDefinitions/{resourcePolicyBuiltInDefinitionName}/previousVersions": {
+      "get": {
+        "operationId": "resourcePolicyBuiltInDefinitionVersions_List",
+        "summary": "List resourcePolicyBuiltInDefinitionVersions",
+        "description": "Get a list of previous version objects for a built-in resource policy definition.",
+        "parameters": [
+          {
+            "in": "path",
+            "description": "The root scope",
+            "name": "rootScope",
+            "required": true,
+            "type": "string",
+            "x-ms-skip-url-encoding": true
+          },
+          {
+            "name": "resourcePolicyBuiltInDefinitionName",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The unique name of the built-in resource policy definition."
+          },
+          {
+            "name": "api-version",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "description": "The API version to use for this operation."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/microsoft.graph.resourcePolicyDefinitionVersion"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/{rootScope}/providers/Microsoft.Graph/resourcePolicyBuiltInDefinitions/{resourcePolicyBuiltInDefinitionName}/previousVersions/{versionName}": {
+      "get": {
+        "operationId": "resourcePolicyBuiltInDefinitionVersions_Get",
+        "summary": "Get resourcePolicyBuiltInDefinitionVersion",
+        "description": "Get a previous version object for a built-in resource policy definition. This is a read-only resource.",
+        "parameters": [
+          {
+            "in": "path",
+            "description": "The root scope",
+            "name": "rootScope",
+            "required": true,
+            "type": "string",
+            "x-ms-skip-url-encoding": true
+          },
+          {
+            "name": "resourcePolicyBuiltInDefinitionName",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The unique name of the built-in resource policy definition."
+          },
+          {
+            "name": "versionName",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "The version of the resource policy definition."
+          },
+          {
+            "name": "api-version",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "description": "The API version to use for this operation."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/microsoft.graph.resourcePolicyDefinitionVersion"
             }
           }
         }

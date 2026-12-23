@@ -2,7 +2,6 @@
 // Licensed under the MIT License.
 
 import fs from 'fs'
-import os from 'os'
 import path from 'path'
 import {
   applyVersionedSwaggerAdditions,
@@ -62,7 +61,8 @@ describe('mergeSwaggerAdditions', () => {
 
     it('seeds a missing explicit output from the local Swagger snapshot', () => {
       const originalDirectory = process.cwd()
-      const testDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'swagger-additions-'))
+      fs.mkdirSync('artifacts', { recursive: true })
+      const testDirectory = fs.mkdtempSync(path.resolve('artifacts/swagger-additions-'))
 
       try {
         process.chdir(testDirectory)
