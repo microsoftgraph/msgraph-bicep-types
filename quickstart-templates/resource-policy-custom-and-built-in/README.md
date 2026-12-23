@@ -1,6 +1,8 @@
 # Create and assign custom and built-in Microsoft Entra resource policies (preview)
 
-This sample creates a custom policy from a local Rego file, assigns it, then reads and assigns a built-in policy. Use it in the global cloud with a tenant enabled for the Microsoft Entra resource policy preview.
+This sample creates a custom policy from a local Rego file, assigns it, then reads and assigns a built-in policy. 
+
+It uses Microsoft Graph beta types.
 
 ## Details
 
@@ -17,6 +19,7 @@ Both assignments are enabled at tenant scope (`/`) and default to **report-only*
 
 - A valid **Azure subscription**: If you don't own an Azure subscription, [create a free account](https://azure.microsoft.com/free/) before you begin.
 - An **Azure resource group** that you can deploy to in the target Microsoft Entra tenant, or [deploy without an Azure subscription](https://learn.microsoft.com/graph/templates/how-to-deploy-without-azure-sub?view=graph-bicep-1.0&tabs=CLI).
+- A valid **Microsoft Entra Identity Governance license** in the target Microsoft Entra tenant.
 - [Bicep tools for authoring and deployment](https://learn.microsoft.com/graph/templates/quickstart-install-bicep-tools). The minimum required Bicep CLI version for this sample is [v0.50.24](https://github.com/Azure/bicep/releases/tag/v0.50.24). The sample pins the Microsoft Graph beta extension to `1.0.0` in `bicepconfig.json`.
 - Have the requisite **Microsoft Entra roles** to deploy this template interactively:
 

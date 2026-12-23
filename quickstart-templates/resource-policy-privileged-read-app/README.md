@@ -2,7 +2,7 @@
 
 This sample configures a customer-owned application for Microsoft Graph reads made by resource policies through `fetchAsPolicy()`, independently of the caller's read permissions. It implements the [privileged-read app setup](https://learn.microsoft.com/entra/id-governance/tenant-governance/resource-policy-privileged-read-app) in a single Bicep template.
 
-Use this sample in the global cloud with a tenant enabled for the Microsoft Entra resource policy preview. It uses Microsoft Graph beta types.
+It uses Microsoft Graph beta types.
 
 ## Details
 
@@ -17,6 +17,7 @@ It doesn't create a client secret, output the credential subject, or deploy poli
 
 - A valid **Azure subscription**: If you don't own an Azure subscription, [create a free account](https://azure.microsoft.com/free/) before you begin.
 - An **Azure resource group** in the target Microsoft Entra tenant, with permission to deploy to it, such as the Azure Contributor role at that scope.
+- A valid **Microsoft Entra Identity Governance license** in the target Microsoft Entra tenant.
 - [Bicep tools for authoring and deployment](https://learn.microsoft.com/graph/templates/quickstart-install-bicep-tools), with Bicep CLI [v0.50.24](https://github.com/Azure/bicep/releases/tag/v0.50.24) or later. The sample pins the Microsoft Graph beta extension to `1.0.0` in `bicepconfig.json`.
 - For an interactive deployment, the required **Microsoft Entra roles**:
 
