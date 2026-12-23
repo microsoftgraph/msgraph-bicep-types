@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-// Requires coordinated native-parent types, compiler, and runtime support; see README.md.
+// Requires provider support for explicit object-parent identity; see README.md.
 extension 'br:mcr.microsoft.com/bicep/extensions/microsoftgraph/beta:1.0.0'
 
 param policyDefinitionUniqueName string = 'synthetic-policy'

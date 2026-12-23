@@ -455,11 +455,11 @@
   {
     "$type": "ResourceType",
     "name": "Test.Rp1/testType1@2021-10-31",
+    "scopeType": 8,
     "body": {
       "$ref": "#/3"
     },
-    "readableScopes": 8,
-    "writableScopes": 8
+    "flags": 0
   },
   {
     "$type": "StringLiteralType",
@@ -564,11 +564,11 @@
   {
     "$type": "ResourceType",
     "name": "Test.Rp1/splitPutAndGetType@2021-10-31",
+    "scopeType": 4,
     "body": {
       "$ref": "#/42"
     },
-    "readableScopes": 4,
-    "writableScopes": 4
+    "flags": 0
   },
   {
     "$type": "StringLiteralType",
@@ -783,11 +783,12 @@
   {
     "$type": "ResourceType",
     "name": "Test.Rp1/partlyReadonlyType@2021-10-31",
+    "scopeType": 9,
+    "readOnlyScopes": 1,
     "body": {
       "$ref": "#/47"
     },
-    "readableScopes": 9,
-    "writableScopes": 8
+    "flags": 0
   },
   {
     "$type": "StringLiteralType",
@@ -942,11 +943,11 @@
   {
     "$type": "ResourceType",
     "name": "Test.Rp1/discriminatedUnionTestType@2021-10-31",
+    "scopeType": 8,
     "body": {
       "$ref": "#/61"
     },
-    "readableScopes": 8,
-    "writableScopes": 8
+    "flags": 0
   },
   {
     "$type": "StringLiteralType",
@@ -1082,11 +1083,11 @@
   {
     "$type": "ResourceType",
     "name": "Test.Rp1/readOnlyTestType@2021-10-31",
+    "scopeType": 8,
     "body": {
       "$ref": "#/72"
     },
-    "readableScopes": 8,
-    "writableScopes": 0
+    "flags": 1
   },
   {
     "$type": "ObjectType",

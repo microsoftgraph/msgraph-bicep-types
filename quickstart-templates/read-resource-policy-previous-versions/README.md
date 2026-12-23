@@ -1,29 +1,12 @@
 # Read previous resource policy versions
 
-These examples demonstrate native-parent authoring for existing versions of
-custom and built-in policy definitions in the public Microsoft Graph
-`beta/1.0.0` types. They do not create or update policy versions.
+These examples read existing versions of custom and built-in policy definitions
+using public Microsoft Graph `beta/1.0.0` types. Both families are GET-only.
 
-## Dependency gates
+## Explicit object parent
 
-Use these examples only when **all** of the following are available together:
-
-- Generated extension types containing serialized `ResourceParentType` metadata
-  on the child's body `parent` property.
-- A Bicep compiler that understands that contract, supplies lexical parents,
-  and projects parent identifiers. Bicep **0.48.1 does not satisfy this gate**.
-  No minimum released compiler version is established here.
-- A Graph extension runtime supporting the emitted ERP previous-version
-  selectors. For native FIC authoring below, it must also support a separate
-  application `uniqueName` and leaf credential `name`.
-
-The package reference is an authoring target, **not** evidence that the updated
-package is published or a compatible runtime is deployed. Local compilation does
-not verify Graph permissions, tenant state, or either runtime host.
-
-## Explicit parent
-
-[`main.bicep`](main.bicep) uses an explicit resource parent:
+[`main.bicep`](main.bicep) passes the containing definition as an ordinary typed
+object with a required string `uniqueName`:
 
 ```bicep
 resource customDefinition 'Microsoft.Graph/resourcePolicyDefinitions@beta' existing = {
@@ -36,15 +19,14 @@ resource custom 'Microsoft.Graph/resourcePolicyDefinitions/previousVersions@beta
 }
 ```
 
-## Lexical parent
-
-[`nested.bicep`](nested.bicep) expresses the same relationship by nesting:
+[`nested.bicep`](nested.bicep) uses the same explicit property inside the parent:
 
 ```bicep
 resource customDefinition 'Microsoft.Graph/resourcePolicyDefinitions@beta' existing = {
   uniqueName: policyDefinitionUniqueName
 
   resource custom 'previousVersions@beta' existing = {
+    parent: customDefinition
     version: policyVersion
   }
 }
@@ -52,91 +34,58 @@ resource customDefinition 'Microsoft.Graph/resourcePolicyDefinitions@beta' exist
 output customPolicy string = customDefinition::custom.policy
 ```
 
-Both files cover `resourcePolicyDefinitions` and
-`resourcePolicyBuiltInDefinitions`. Each child requires its matching parent
-resource and the **leaf** `version`, such as `1.0.0`. Do not author
-`policyDefinitionUniqueName`, `name`, or `uniqueName` on the ERP child, or use a
-composite `policy/version` name. `policyDefinitionUniqueName` is an emitted wire
-selector projected from the parent's `uniqueName`, not a public child property.
-The author's `parent` is write-only and is not sent as a parent object.
+The explicit `parent:` is required **even when nested**. Stock Bicep requires a
+direct resource reference for this property; do not replace it with an object
+literal. Compilation does not prove that the referenced resource has the
+required `uniqueName` or belongs to the expected policy family. The provider
+validates the evaluated `uniqueName`. Choose the correct parent;
+the child's resource type selects the custom or built-in Graph collection.
 
-The synthetic defaults are compiler-test constants, not policies provisioned by
-these examples. After satisfying the dependency gates, supply actual policy
-unique names and an existing leaf version for your tenant. The resources are
-GET-only: neither a standalone nor a nested declaration makes writes valid.
-`policy`, `paramsSchema`, `lastModifiedDateTime`, and `id` remain read-only.
+Use the natural leaf `version`, such as `1.0.0`, not a composite policy/version
+name. Do not author child `name`, `uniqueName`, or
+`policyDefinitionUniqueName`. `policy`, `paramsSchema`,
+`lastModifiedDateTime`, and `id` are read-only.
 
-## FIC compatibility
+## Compilation and runtime boundary
 
-The same native forms are additive for
-`Microsoft.Graph/applications/federatedIdentityCredentials` in public
-`beta/1.0.0` and `v1.0/1.0.0`. With a native parent, use only the leaf name:
+The supported stock Bicep **0.48.1** compiler emits
+`parent: "[reference('customDefinition')]"` and a dependency on that parent.
+It reads the **whole parent**, not an identifier projection. ARM must evaluate
+that expression before dispatching the child to the provider.
 
-```bicep
-resource application 'Microsoft.Graph/applications@beta' existing = {
-  uniqueName: 'synthetic-application'
-}
+The provider's identity contract is `parent: { uniqueName: '...' }` plus leaf
+`version` on readback and subsequent identifiers. It must not return the full
+parent policy snapshot. Local compilation does not verify ARM evaluation,
+dispatch, deployed provider support, Graph permissions, or tenant state.
+The registry reference does not prove that corrected types are published.
+Use real tenant policy names only after those separate release gates are met.
 
-resource credential 'Microsoft.Graph/applications/federatedIdentityCredentials@beta' existing = {
-  parent: application
-  name: 'synthetic-credential'
-}
-
-output credentialId string = credential.id
-```
-
-Alternatively, put `resource credential 'federatedIdentityCredentials@beta'`
-inside `application` and omit `parent`. Unlike ERP, FIC's native parent is
-optional for compatibility: existing templates using a composite
-`name: 'application-unique-name/credential-name'`, including existing nested
-composite-name templates, must continue to compile unchanged. They do not need
-to migrate to leaf names.
-
-For nested legacy declarations, the native-aware compiler preserves the
-composite `name` or its exact legacy expression and also emits a hidden
-application `uniqueName` selector. These are compiler-produced wire details,
-not extra authorable child properties.
-
-This preserves template **source** with the patched compiler/new types, not
-compatibility with the old compiler binary. The installed, unmodified 0.48.1 CLI
-rejects the whole new-kind archive (exit 1, no ARM JSON), including for legacy
-FIC source. No new Graph extension version is introduced; coordinated tool/type
-rollout is a release gate, and the compiler must contain the capability.
-
-FIC writes still require their normal credential properties. Native nesting
-emits a separate child resource operation, **not** a
-`federatedIdentityCredentials` deep insert into the application's Graph payload.
+FIC authoring is unchanged: continue using the existing composite
+`name: 'application-unique-name/credential-name'` contract. These changes add
+neither native FIC parents nor compiler/shared-type dependencies.
 
 ## Offline acceptance
 
-The compiler tests package the real embedded generated types and compile both
-examples, replacing only the registry reference with a local archive. Positive
-cases require zero diagnostics and a Graph-dependent output (`policy` for ERP,
-`id` for FIC); a folded identifier output alone cannot prove a read.
+The tests package the real generated type graphs using the pinned shared
+submodule and released `Azure.Bicep.Types` dependency. Every positive case must
+compile with zero diagnostics using stock Bicep 0.48.1. Negative controls cover
+missing/malformed identity, omitted nested parents, forbidden flat selectors,
+read-only outputs, and non-`existing` declarations. Historical and current FIC
+composite-name controls preserve independent child operations.
 
-Compiler acceptance does not execute ARM expression evaluation or dispatch.
-Both-host runtime equivalence proof currently covers only the literal legacy
-mixed-selector cases. It does not validate interpolated runtime compatibility;
-the real ARM-evaluator/dispatch boundary remains a separate evidence gap until
-that proof is supplied.
-The current four-case evaluator probe is blocked at that boundary, with zero
-evaluated payloads and zero reference-hook calls. Passing compiler acceptance
-must not be represented as interpolated ARM dispatch validation.
+Actual compiler inputs, untouched ARM templates, diagnostics, compiler identity,
+and archive hashes are retained under the test output's
+`artifacts/previousVersions/`:
 
-Inputs, untouched compiler-produced templates, diagnostics, archive hashes, and
-compiler identity are retained under the test output's
-`artifacts/previousVersions/`. In particular:
+| Fixture | Symbols |
+|---|---|
+| `previousVersions-both-parents[-literal].json` | `custom`, `builtin` |
+| `previousVersions-both-parents-nested[-literal].json` | `customDefinition::custom`, `builtinDefinition::builtin` |
 
-- `previousVersions-both-parents-literal.json`: explicit ERP parents,
-  `custom` and `builtin` resource symbols, `synthetic-policy` / `1.0.0`.
-- `previousVersions-both-parents-nested-literal.json`: lexical ERP parents,
-  `customDefinition::custom` and `builtinDefinition::builtin` symbols.
-- `fic-{beta|v1.0}-{explicit|nested|legacy|legacy-nested}-{read|write}-literal.json`:
-  synthetic FIC producer variants using `synthetic-application` and
-  `synthetic-credential`.
+Literal fixtures use `synthetic-policy` / `1.0.0` and no parameters. Their parent
+properties **remain ARM expressions**; they are not evaluated runtime requests.
+Feed the unchanged producer output through a real ARM expression evaluator and
+both runtime hosts separately. Offline evaluation with synthetic parent readback
+does not establish live ARM service behavior or authorize deployment.
 
-These are artifacts of an actual successful test run, not checked-in or
-hand-authored ARM templates. See [CONTRIBUTING.md](../../CONTRIBUTING.md#validate-generated-native-parent-types)
-for the tooling and validation gates. Compiler warnings for invalid declarations
-are not runtime authorization or validation; the runtime must independently
-reject unsupported writes and malformed selectors.
+See [CONTRIBUTING.md](../../CONTRIBUTING.md#validate-generated-object-parent-types).

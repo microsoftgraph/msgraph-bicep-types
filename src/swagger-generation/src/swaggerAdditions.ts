@@ -7,42 +7,22 @@ import path from 'path'
 interface SwaggerAdditions {
   definitions?: Record<string, unknown>
   paths?: Record<string, unknown>
-  resourceParents?: Record<string, unknown>
 }
 
 export function mergeSwaggerAdditions(
   swagger: Record<string, unknown>,
   additions: SwaggerAdditions,
 ): Record<string, unknown> {
-  const paths = {
-    ...(swagger.paths as Record<string, Record<string, unknown>>),
-    ...(additions.paths as Record<string, Record<string, unknown>>),
-  }
-  for (const [resourcePath, parent] of Object.entries(additions.resourceParents ?? {})) {
-    const resource = paths[resourcePath]
-    if (!resource || (!resource.get && !resource.put)) {
-      throw new Error(`Parent binding target has no resource GET or PUT: ${resourcePath}`)
-    }
-
-    const operations = { ...resource }
-    for (const method of ['get', 'put']) {
-      if (resource[method]) {
-        operations[method] = {
-          ...(resource[method] as Record<string, unknown>),
-          'x-ms-bicep-parent': parent,
-        }
-      }
-    }
-    paths[resourcePath] = operations
-  }
-
   return {
     ...swagger,
     definitions: {
       ...(swagger.definitions as Record<string, unknown>),
       ...additions.definitions,
     },
-    paths,
+    paths: {
+      ...(swagger.paths as Record<string, unknown>),
+      ...additions.paths,
+    },
   }
 }
 

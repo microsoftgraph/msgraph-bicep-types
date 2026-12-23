@@ -1,8 +1,7 @@
 # Test.Rp1 @ 2021-10-31
 
 ## Resource Test.Rp1/discriminatedUnionTestType@2021-10-31
-* **Readable Scope(s)**: ResourceGroup
-* **Writable Scope(s)**: ResourceGroup
+* **Valid Scope(s)**: ResourceGroup
 * **Discriminator**: type
 
 ### Base Properties
@@ -31,8 +30,7 @@
 
 
 ## Resource Test.Rp1/partlyReadonlyType@2021-10-31
-* **Readable Scope(s)**: Tenant, ResourceGroup
-* **Writable Scope(s)**: ResourceGroup
+* **Valid Scope(s)**: Tenant (ReadOnly), ResourceGroup
 ### Properties
 * **apiVersion**: '2021-10-31' (ReadOnly, DeployTimeConstant): The resource api version
 * **id**: string (ReadOnly): Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}
@@ -43,9 +41,8 @@
 * **tags**: [TrackedResourceTags](#trackedresourcetags): Resource tags.
 * **type**: 'Test.Rp1/partlyReadonlyType' (ReadOnly, DeployTimeConstant): The resource type
 
-## Resource Test.Rp1/readOnlyTestType@2021-10-31
-* **Readable Scope(s)**: ResourceGroup
-* **Writable Scope(s)**: None
+## Resource Test.Rp1/readOnlyTestType@2021-10-31 (ReadOnly)
+* **Valid Scope(s)**: ResourceGroup
 ### Properties
 * **apiVersion**: '2021-10-31' (ReadOnly, DeployTimeConstant): The resource api version
 * **id**: string (ReadOnly): Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}
@@ -57,8 +54,7 @@
 * **type**: 'Test.Rp1/readOnlyTestType' (ReadOnly, DeployTimeConstant): The resource type
 
 ## Resource Test.Rp1/splitPutAndGetType@2021-10-31
-* **Readable Scope(s)**: Subscription
-* **Writable Scope(s)**: Subscription
+* **Valid Scope(s)**: Subscription
 ### Properties
 * **apiVersion**: '2021-10-31' (ReadOnly, DeployTimeConstant): The resource api version
 * **id**: string (ReadOnly): Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}
@@ -70,8 +66,7 @@
 * **type**: 'Test.Rp1/splitPutAndGetType' (ReadOnly, DeployTimeConstant): The resource type
 
 ## Resource Test.Rp1/testType1@2021-10-31
-* **Readable Scope(s)**: ResourceGroup
-* **Writable Scope(s)**: ResourceGroup
+* **Valid Scope(s)**: ResourceGroup
 ### Properties
 * **apiVersion**: '2021-10-31' (ReadOnly, DeployTimeConstant): The resource api version
 * **id**: string (ReadOnly): Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}
@@ -102,6 +97,10 @@
 ### Properties
 * **locationData**: [LocationData](#locationdata): Metadata pertaining to the geographic location of the resource.
 * **someString**: string (Required): The foo request string
+
+## FoosResponse
+### Properties
+* **someString**: string: The foo response string
 
 ## FoosResponse
 ### Properties

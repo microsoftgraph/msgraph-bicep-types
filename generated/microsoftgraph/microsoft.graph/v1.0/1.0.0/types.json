@@ -407,11 +407,11 @@
   {
     "$type": "ResourceType",
     "name": "Microsoft.Graph/groups@v1.0",
+    "scopeType": 0,
     "body": {
       "$ref": "#/3"
     },
-    "readableScopes": 31,
-    "writableScopes": 31
+    "flags": 0
   },
   {
     "$type": "StringLiteralType",
@@ -1667,11 +1667,11 @@
   {
     "$type": "ResourceType",
     "name": "Microsoft.Graph/applications@v1.0",
+    "scopeType": 0,
     "body": {
       "$ref": "#/19"
     },
-    "readableScopes": 31,
-    "writableScopes": 31
+    "flags": 0
   },
   {
     "$type": "StringLiteralType",
@@ -2086,11 +2086,11 @@
   {
     "$type": "ResourceType",
     "name": "Microsoft.Graph/servicePrincipals@v1.0",
+    "scopeType": 0,
     "body": {
       "$ref": "#/77"
     },
-    "readableScopes": 31,
-    "writableScopes": 31
+    "flags": 0
   },
   {
     "$type": "StringLiteralType",
@@ -2159,13 +2159,6 @@
         },
         "flags": 2,
         "description": "The unique identifier for an entity. Read-only."
-      },
-      "parent": {
-        "type": {
-          "$ref": "#/97"
-        },
-        "flags": 28,
-        "description": "The containing resource. Only its identifying properties are sent to the provider."
       }
     }
   },
@@ -2176,20 +2169,13 @@
     }
   },
   {
-    "$type": "ResourceParentType",
-    "resourceType": "Microsoft.Graph/applications",
-    "identifierBindings": {
-      "uniqueName": "uniqueName"
-    }
-  },
-  {
     "$type": "ResourceType",
     "name": "Microsoft.Graph/applications/federatedIdentityCredentials@v1.0",
+    "scopeType": 0,
     "body": {
       "$ref": "#/95"
     },
-    "readableScopes": 31,
-    "writableScopes": 31
+    "flags": 0
   },
   {
     "$type": "StringLiteralType",
@@ -2205,14 +2191,14 @@
     "properties": {
       "type": {
         "type": {
-          "$ref": "#/99"
+          "$ref": "#/98"
         },
         "flags": 10,
         "description": "The resource type"
       },
       "apiVersion": {
         "type": {
-          "$ref": "#/100"
+          "$ref": "#/99"
         },
         "flags": 10,
         "description": "The resource api version"
@@ -2264,11 +2250,11 @@
   {
     "$type": "ResourceType",
     "name": "Microsoft.Graph/oauth2PermissionGrants@v1.0",
+    "scopeType": 0,
     "body": {
-      "$ref": "#/101"
+      "$ref": "#/100"
     },
-    "readableScopes": 31,
-    "writableScopes": 31
+    "flags": 0
   },
   {
     "$type": "StringLiteralType",
@@ -2284,14 +2270,14 @@
     "properties": {
       "type": {
         "type": {
-          "$ref": "#/103"
+          "$ref": "#/102"
         },
         "flags": 10,
         "description": "The resource type"
       },
       "apiVersion": {
         "type": {
-          "$ref": "#/104"
+          "$ref": "#/103"
         },
         "flags": 10,
         "description": "The resource api version"
@@ -2364,11 +2350,11 @@
   {
     "$type": "ResourceType",
     "name": "Microsoft.Graph/appRoleAssignedTo@v1.0",
+    "scopeType": 0,
     "body": {
-      "$ref": "#/105"
+      "$ref": "#/104"
     },
-    "readableScopes": 31,
-    "writableScopes": 31
+    "flags": 0
   },
   {
     "$type": "StringLiteralType",
@@ -2384,21 +2370,21 @@
     "properties": {
       "type": {
         "type": {
-          "$ref": "#/107"
+          "$ref": "#/106"
         },
         "flags": 10,
         "description": "The resource type"
       },
       "apiVersion": {
         "type": {
-          "$ref": "#/108"
+          "$ref": "#/107"
         },
         "flags": 10,
         "description": "The resource api version"
       },
       "businessPhones": {
         "type": {
-          "$ref": "#/110"
+          "$ref": "#/109"
         },
         "flags": 2,
         "description": "The telephone numbers for the user. NOTE: Although it's a string collection, only one number can be set for this property. Read-only for users synced from the on-premises directory."
@@ -2491,11 +2477,11 @@
   {
     "$type": "ResourceType",
     "name": "Microsoft.Graph/users@v1.0",
+    "scopeType": 0,
     "body": {
-      "$ref": "#/109"
+      "$ref": "#/108"
     },
-    "readableScopes": 31,
-    "writableScopes": 0
+    "flags": 1
   },
   {
     "$type": "ObjectType",

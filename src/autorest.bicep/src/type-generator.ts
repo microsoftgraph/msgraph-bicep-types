@@ -3,7 +3,7 @@
 
 import { AnySchema, ArraySchema, ByteArraySchema, ChoiceSchema, ComplexSchema, ConstantSchema, CredentialSchema, DictionarySchema, NumberSchema, ObjectSchema, PrimitiveSchema, Property, Schema, SchemaType, SealedChoiceSchema, StringSchema, UriSchema } from "@autorest/codemodel";
 import { Channel, AutorestExtensionHost } from "@autorest/extension-base";
-import { All, DiscriminatedObjectType, ObjectTypeProperty, ObjectTypePropertyFlags, ScopeType, TypeBaseKind, TypeFactory, TypeReference } from "bicep-types";
+import { DiscriminatedObjectType, ObjectTypeProperty, ObjectTypePropertyFlags, ResourceFlags, TypeBaseKind, TypeFactory, TypeReference } from "bicep-types";
 import { uniq, keys, Dictionary, chain } from 'lodash';
 import { getFullyQualifiedType, getNameSchema, getSerializedName, ProviderDefinition, ResourceDefinition, ResourceDescriptor, ResourceOperationDefintion } from "./resources";
 import { failure, success } from "./utils";
@@ -163,20 +163,6 @@ export function generateTypes(host: AutorestExtensionHost, definition: ProviderD
       handlePolymorphicType(discriminatedObjectType, putSchema, getSchema);
     }
 
-    if (descriptor.parent) {
-      const { resourceType, identifierBindings, required } = descriptor.parent;
-      if (schema?.discriminator || resourceProperties.parent ||
-          Object.keys(identifierBindings).some(property => resourceProperties[property])) {
-        throw new Error(`Parent binding collides with the resource body for '${fullyQualifiedType}'.`);
-      }
-
-      resourceProperties.parent = createObjectTypeProperty(
-        factory.addResourceParentType(resourceType, identifierBindings),
-        ObjectTypePropertyFlags.WriteOnly | ObjectTypePropertyFlags.DeployTimeConstant |
-          ObjectTypePropertyFlags.Identifier | (required ? ObjectTypePropertyFlags.Required : 0),
-        'The containing resource. Only its identifying properties are sent to the provider.');
-    }
-
     return resourceDefinition;
   }
 
@@ -240,15 +226,17 @@ export function generateTypes(host: AutorestExtensionHost, definition: ProviderD
       }
 
       const { descriptor, bodyType } = output;
-      const scopes = descriptor.scopeType === ScopeType.None ? All : descriptor.scopeType;
-      const readonly = descriptor.readonlyScopes === descriptor.scopeType;
-      const additionalReadonlyScopes = !readonly ? descriptor.readonlyScopes ?? ScopeType.None : ScopeType.None;
+      let flags = ResourceFlags.None;
+      if (descriptor.readonlyScopes === descriptor.scopeType) {
+        flags |= ResourceFlags.ReadOnly;
+      }
 
       factory.addResourceType(
         `${getFullyQualifiedType(descriptor)}@${descriptor.apiVersion}`,
+        descriptor.scopeType,
+        descriptor.readonlyScopes !== descriptor.scopeType ? descriptor.readonlyScopes : undefined,
         bodyType,
-        scopes | additionalReadonlyScopes,
-        readonly ? ScopeType.None : scopes & ~(descriptor.readonlyScopes ?? ScopeType.None));
+        flags);
     }
 
     for (const action of resourceActions) {

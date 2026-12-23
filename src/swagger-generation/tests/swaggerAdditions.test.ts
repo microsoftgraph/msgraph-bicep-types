@@ -2,7 +2,6 @@
 // Licensed under the MIT License.
 
 import fs from 'fs'
-import os from 'os'
 import path from 'path'
 import {
   applyVersionedSwaggerAdditions,
@@ -46,30 +45,6 @@ describe('mergeSwaggerAdditions', () => {
     })
   })
 
-  it('annotates existing resource operations without replacing the REST contract', () => {
-    const get = { operationId: 'getChild', responses: { '200': { schema: { $ref: '#/definitions/child' } } } }
-    const put = { operationId: 'putChild', parameters: [{ name: 'body', in: 'body' }] }
-    const swagger = { paths: { '/child': { get, put, delete: { operationId: 'deleteChild' } } } }
-    const parent = { resourceType: 'Example/parents', identifierBindings: { parentKey: 'key' }, required: false }
-    const merged = mergeSwaggerAdditions(swagger, { resourceParents: { '/child': parent } })
-    expect(merged.paths).toEqual({
-      '/child': {
-        get: { ...get, 'x-ms-bicep-parent': parent },
-        put: { ...put, 'x-ms-bicep-parent': parent },
-        delete: swagger.paths['/child'].delete,
-      },
-    })
-    expect(swagger.paths['/child'].get).not.toHaveProperty('x-ms-bicep-parent')
-  })
-
-  it.each([{ paths: {} }, { paths: { '/child': { delete: {} } } }])(
-    'rejects a parent binding without an existing resource operation',
-    swagger => {
-      expect(() => mergeSwaggerAdditions(swagger, { resourceParents: { '/child': {} } }))
-        .toThrow('Parent binding target has no resource GET or PUT')
-    },
-  )
-
   describe('getSwaggerAdditionTargets', () => {
     it('uses only the local output for the default output path', () => {
       expect(getSwaggerAdditionTargets('output', 'beta', '1.0.0', '1.0.0.json')).toEqual([
@@ -86,7 +61,8 @@ describe('mergeSwaggerAdditions', () => {
 
     it('seeds a missing explicit output from the local Swagger snapshot', () => {
       const originalDirectory = process.cwd()
-      const testDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'swagger-additions-'))
+      fs.mkdirSync('artifacts', { recursive: true })
+      const testDirectory = fs.mkdtempSync(path.resolve('artifacts/swagger-additions-'))
 
       try {
         process.chdir(testDirectory)

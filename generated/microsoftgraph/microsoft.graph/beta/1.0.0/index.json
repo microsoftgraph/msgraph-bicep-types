@@ -10,37 +10,37 @@
       "$ref": "types.json#/95"
     },
     "Microsoft.Graph/applications/federatedIdentityCredentials@beta": {
-      "$ref": "types.json#/102"
+      "$ref": "types.json#/101"
     },
     "Microsoft.Graph/oauth2PermissionGrants@beta": {
-      "$ref": "types.json#/106"
+      "$ref": "types.json#/105"
     },
     "Microsoft.Graph/appRoleAssignedTo@beta": {
-      "$ref": "types.json#/110"
+      "$ref": "types.json#/109"
     },
     "Microsoft.Graph/resourcePolicyDefinitions@beta": {
-      "$ref": "types.json#/116"
+      "$ref": "types.json#/115"
     },
     "Microsoft.Graph/resourcePolicyAssignments@beta": {
-      "$ref": "types.json#/127"
+      "$ref": "types.json#/126"
     },
     "Microsoft.Graph/resourcePolicyConfiguration@beta": {
-      "$ref": "types.json#/132"
+      "$ref": "types.json#/131"
     },
     "Microsoft.Graph/users@beta": {
-      "$ref": "types.json#/137"
+      "$ref": "types.json#/136"
     },
     "Microsoft.Graph/resourcePolicyFederatedIdentityCredentialSubject@beta": {
-      "$ref": "types.json#/141"
+      "$ref": "types.json#/140"
     },
     "Microsoft.Graph/resourcePolicyDefinitions/previousVersions@beta": {
-      "$ref": "types.json#/146"
+      "$ref": "types.json#/145"
     },
     "Microsoft.Graph/resourcePolicyBuiltInDefinitions@beta": {
-      "$ref": "types.json#/150"
+      "$ref": "types.json#/149"
     },
     "Microsoft.Graph/resourcePolicyBuiltInDefinitions/previousVersions@beta": {
-      "$ref": "types.json#/155"
+      "$ref": "types.json#/153"
     }
   },
   "resourceFunctions": {},
@@ -49,7 +49,7 @@
     "version": "1.0.0",
     "isSingleton": false,
     "configurationType": {
-      "$ref": "types.json#/156"
+      "$ref": "types.json#/154"
     }
   }
 }

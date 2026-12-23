@@ -15,6 +15,8 @@ import { copyRecursive, executeSynchronous, getLogger, lowerCaseCompare, logErr,
 const rootDir = `${__dirname}/../../../../`;
 
 const extensionDir = path.resolve(`${rootDir}/src/autorest.bicep/`);
+const autorestCoreDir = path.dirname(require.resolve('@autorest/core/package.json'));
+const modelerDir = path.dirname(require.resolve('@autorest/modelerfour/package.json'));
 const autorestBinary = os.platform() === 'win32' ? 'autorest.cmd' : 'autorest';
 const generatedOutDir = path.resolve(`${rootDir}/generated`);
 const defaultOutDir = path.resolve(`${rootDir}/generated/microsoftgraph/microsoft.graph`);
@@ -254,7 +256,7 @@ ${yaml.dump({ 'input-file': filesByTag[tag] }, { lineWidth: 1000 })}
 
 async function generateSchema(logger: ILogger, readme: string, outputBaseDir: string, logLevel: string, waitForDebugger: boolean) {
   let autoRestParams = [
-    `--use=@autorest/modelerfour`,
+    `--use=${modelerDir}`,
     `--use=${extensionDir}`,
     '--bicep',
     `--output-folder=${outputBaseDir}`,
@@ -280,7 +282,7 @@ async function clearAutorestTempDir(logger: ILogger, logLevel: string, waitForDe
 }
 
 function applyCommonAutoRestParameters(autoRestParams: string[], logLevel: string, waitForDebugger: boolean) {
-  autoRestParams = autoRestParams.concat([`--level=${logLevel}`])
+  autoRestParams = autoRestParams.concat([`--version=${autorestCoreDir}`, `--level=${logLevel}`])
 
   if (waitForDebugger) {
     autoRestParams = autoRestParams.concat([

@@ -171,6 +171,12 @@
         {
           "type": "object",
           "properties": {
+            "parent": {
+              "$ref": "#/definitions/microsoft.graph.resourcePolicyDefinitionParent",
+              "description": "Explicit parent object containing uniqueName. A resource symbol reads the whole parent at deployment time; the provider returns only its uniqueName identity.",
+              "readOnly": true,
+              "x-ms-graph-key": true
+            },
             "version": {
               "type": "string",
               "description": "The natural Graph version key conforming to semantic versioning. This remains the leaf version on readback, without a parent prefix.",
@@ -196,10 +202,23 @@
             }
           },
           "required": [
+            "parent",
             "version"
           ],
           "x-ms-graph-resource": true
         }
+      ]
+    },
+    "microsoft.graph.resourcePolicyDefinitionParent": {
+      "type": "object",
+      "properties": {
+        "uniqueName": {
+          "type": "string",
+          "description": "The unique name of the containing policy definition."
+        }
+      },
+      "required": [
+        "uniqueName"
       ]
     },
     "microsoft.graph.resourcePolicyAssignment": {
@@ -303,29 +322,6 @@
           ]
         }
       ]
-    }
-  },
-  "resourceParents": {
-    "/{rootScope}/providers/Microsoft.Graph/resourcePolicyDefinitions/{resourcePolicyDefinitionName}/previousVersions/{versionName}": {
-      "resourceType": "Microsoft.Graph/resourcePolicyDefinitions",
-      "identifierBindings": {
-        "policyDefinitionUniqueName": "uniqueName"
-      },
-      "required": true
-    },
-    "/{rootScope}/providers/Microsoft.Graph/resourcePolicyBuiltInDefinitions/{resourcePolicyBuiltInDefinitionName}/previousVersions/{versionName}": {
-      "resourceType": "Microsoft.Graph/resourcePolicyBuiltInDefinitions",
-      "identifierBindings": {
-        "policyDefinitionUniqueName": "uniqueName"
-      },
-      "required": true
-    },
-    "/{rootScope}/providers/Microsoft.Graph/applications/{applicationsId}/federatedIdentityCredentials/{federatedIdentityCredentialId}": {
-      "resourceType": "Microsoft.Graph/applications",
-      "identifierBindings": {
-        "uniqueName": "uniqueName"
-      },
-      "required": false
     }
   },
   "paths": {
