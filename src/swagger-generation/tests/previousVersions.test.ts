@@ -13,36 +13,36 @@ const snapshots = [
   'swagger/specification/microsoftgraph/resource-manager/microsoftgraph/official/beta/1.0.0.json',
 ]
 const definitionName = 'microsoft.graph.resourcePolicyDefinitionVersion'
-const parentName = 'microsoft.graph.resourcePolicyDefinitionParent'
 
-describe('public beta/1.0.0 previousVersions object-parent identity', () => {
-  it('produces the explicit object parent through ordinary Swagger definitions', () => {
+describe('public beta/1.0.0 previousVersions fully qualified identity', () => {
+  it('requires only the fully qualified version and removes the unsupported parent', () => {
     const body = additions.definitions[definitionName].allOf[1]
-    expect(body.required).toEqual(['parent', 'version'])
+    expect(body.required).toEqual(['version'])
     expect(body.properties).not.toHaveProperty('name')
+    expect(body.properties).not.toHaveProperty('parent')
     expect(body.properties).not.toHaveProperty('policyDefinitionUniqueName')
-    expect(body.properties.parent).toMatchObject({
-      $ref: `#/definitions/${parentName}`,
-      'x-ms-graph-key': true,
-    })
-    expect(body.properties.parent).not.toHaveProperty('x-constant-key')
-    expect(additions.definitions[parentName]).toMatchObject({
-      type: 'object',
-      properties: { uniqueName: { type: 'string' } },
-      required: ['uniqueName'],
-    })
+    expect(additions.definitions).not.toHaveProperty('microsoft.graph.resourcePolicyDefinitionParent')
     expect(body.properties.version).toMatchObject({
       type: 'string', readOnly: true, 'x-ms-graph-key': true, 'x-constant-key': true,
     })
     const merged = mergeSwaggerAdditions({ definitions: {}, paths: {} }, additions)
     for (const snapshotPath of snapshots) {
-      for (const name of [definitionName, parentName]) {
-        expect(read(snapshotPath).definitions[name]).toEqual(
-          (merged.definitions as Record<string, unknown>)[name],
-        )
-      }
+      expect(read(snapshotPath).definitions[definitionName]).toEqual(
+        (merged.definitions as Record<string, unknown>)[definitionName],
+      )
+      expect(read(snapshotPath).definitions).not.toHaveProperty('microsoft.graph.resourcePolicyDefinitionParent')
     }
   })
+
+  it.each(['synthetic-policy/1.0.0', 'policy_2/1.2.3-preview', "policy'quoted/1.0.0"])(
+    'accepts the full identifier %s in the authored schema',
+    version => expect(version).toMatch(new RegExp(additions.definitions[definitionName].allOf[1].properties.version.pattern)),
+  )
+
+  it.each(['1.0.0', '', '/1.0.0', 'synthetic-policy/', 'synthetic-policy/1.0.0/extra', 'policy\\name/1.0.0', 'policy/1.0.0?query', 'policy/1.0.0#fragment', 'policy name/1.0.0'])(
+    'rejects the malformed identifier %s in the authored schema',
+    version => expect(version).not.toMatch(new RegExp(additions.definitions[definitionName].allOf[1].properties.version.pattern)),
+  )
 
   it.each(['resourcePolicyDefinitions', 'resourcePolicyBuiltInDefinitions'])(
     'retains only GET routes for %s/previousVersions',
@@ -60,7 +60,7 @@ describe('public beta/1.0.0 previousVersions object-parent identity', () => {
   )
 
   it.each(['resourcePolicyDefinitions', 'resourcePolicyBuiltInDefinitions'])(
-    'generates supported object identity and read-only outputs for %s',
+    'generates only the full version identity and read-only outputs for %s',
     parent => {
       const types = read('generated/microsoftgraph/microsoft.graph/beta/1.0.0/types.json')
       const resolve = (ref: { $ref: string }) => types[Number(ref.$ref.split('/')[1])]
@@ -69,15 +69,13 @@ describe('public beta/1.0.0 previousVersions object-parent identity', () => {
       expect(resource.flags).toBe(1)
       const body = resolve(resource.body)
       expect(Object.keys(body.properties).sort()).toEqual([
-        'type', 'apiVersion', 'parent', 'version', 'policy', 'paramsSchema', 'lastModifiedDateTime', 'id',
+        'type', 'apiVersion', 'version', 'policy', 'paramsSchema', 'lastModifiedDateTime', 'id',
       ].sort())
       expect(body.properties.version.flags).toBe(25)
-      expect(body.properties.parent.flags).toBe(17)
-      const parentObject = resolve(body.properties.parent.type)
-      expect(parentObject.$type).toBe('ObjectType')
-      expect(Object.keys(parentObject.properties)).toEqual(['uniqueName'])
-      expect(parentObject.properties.uniqueName.flags).toBe(1)
-      expect(resolve(parentObject.properties.uniqueName.type).$type).toBe('StringType')
+      expect(resolve(body.properties.version.type)).toMatchObject({
+        $type: 'StringType',
+        pattern: additions.definitions[definitionName].allOf[1].properties.version.pattern,
+      })
       for (const property of ['policy', 'paramsSchema', 'lastModifiedDateTime', 'id']) {
         expect(body.properties[property].flags).toBe(2)
       }

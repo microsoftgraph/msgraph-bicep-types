@@ -21,7 +21,7 @@ namespace Microsoft.Graph.Bicep.Types.UnitTests
         private static readonly string ArtifactDirectory = Path.GetFullPath(
             Environment.GetEnvironmentVariable("BICEP_COMPILATION_ARTIFACTS") ??
             Path.Combine(AppContext.BaseDirectory, "artifacts", "previousVersions"));
-        private const string Identifiers = "parent: definition\n  version: '1.0.0'";
+        private const string Identifiers = "version: 'synthetic-policy/1.0.0'";
 
         [ClassInitialize]
         public static void Initialize(TestContext context)
@@ -45,21 +45,18 @@ namespace Microsoft.Graph.Bicep.Types.UnitTests
         [DataTestMethod]
         [DataRow("resourcePolicyDefinitions")]
         [DataRow("resourcePolicyBuiltInDefinitions")]
-        public void PreviousVersions_GeneratedType_RequiresObjectParentAndLeafVersion(string family)
+        public void PreviousVersions_GeneratedType_RequiresOnlyFullyQualifiedVersion(string family)
         {
             var loader = new PublicTypeLoader("beta");
             var index = loader.LoadTypeIndex();
             var resource = loader.LoadResourceType(index.Resources[$"Microsoft.Graph/{family}/previousVersions@beta"]);
             resource.Flags.Should().HaveFlag(ResourceFlags.ReadOnly);
             var body = resource.Body.Type.Should().BeOfType<ObjectType>().Subject;
-            body.Properties.Should().NotContainKey("name").And.NotContainKey("uniqueName")
+            body.Properties.Should().NotContainKey("parent").And.NotContainKey("name").And.NotContainKey("uniqueName")
                 .And.NotContainKey("policyDefinitionUniqueName");
             body.Properties["version"].Flags.Should().Be(ObjectTypePropertyFlags.Required |
                 ObjectTypePropertyFlags.Identifier | ObjectTypePropertyFlags.DeployTimeConstant);
-            body.Properties["parent"].Flags.Should().Be(ObjectTypePropertyFlags.Required | ObjectTypePropertyFlags.Identifier);
-            var parent = body.Properties["parent"].Type.Type.Should().BeOfType<ObjectType>().Subject;
-            parent.Properties.Should().ContainSingle().Which.Key.Should().Be("uniqueName");
-            parent.Properties["uniqueName"].Flags.Should().Be(ObjectTypePropertyFlags.Required);
+            body.Properties["version"].Type.Type.Should().BeOfType<StringType>().Subject.Pattern.Should().NotBeNullOrEmpty();
             foreach (var property in new[] { "policy", "paramsSchema", "lastModifiedDateTime", "id" })
             {
                 body.Properties[property].Flags.Should().Be(ObjectTypePropertyFlags.ReadOnly);
@@ -67,35 +64,47 @@ namespace Microsoft.Graph.Bicep.Types.UnitTests
         }
 
         [DataTestMethod]
-        [DataRow("explicit", false)]
-        [DataRow("nested", false)]
-        [DataRow("explicit", true)]
-        [DataRow("nested", true)]
-        public void PreviousVersions_ExplicitObjectParents_PreserveWholeParentReference(string form, bool literal)
+        [DataRow("explicit", "literal")]
+        [DataRow("nested", "literal")]
+        [DataRow("explicit", "params")]
+        [DataRow("nested", "params")]
+        [DataRow("explicit", "reference")]
+        [DataRow("nested", "reference")]
+        public void PreviousVersions_FullyQualifiedIdentifier_CompilesWithoutParent(string form, string identity)
         {
             var nested = form == "nested";
-            var stem = nested ? "previousVersions-both-parents-nested" : "previousVersions-both-parents";
+            var stem = $"previousVersions-both-parents-{form}-{identity}";
             var fixture = nested ? "previousVersions-nested.bicep" : "previousVersions.bicep";
             var source = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture), Encoding.UTF8);
             const string registry = "br:mcr.microsoft.com/bicep/extensions/microsoftgraph/beta:1.0.0";
             source.Should().Contain(registry);
             source = source.Replace(registry, "./beta/graph.tgz", StringComparison.Ordinal);
-            if (literal)
+            if (identity == "literal")
             {
-                stem += "-literal";
                 source = source
                     .Replace("param policyDefinitionUniqueName string = 'synthetic-policy'", "", StringComparison.Ordinal)
                     .Replace("param builtInPolicyDefinitionUniqueName string = 'synthetic-policy'", "", StringComparison.Ordinal)
                     .Replace("param policyVersion string = '1.0.0'", "", StringComparison.Ordinal)
                     .Replace("uniqueName: policyDefinitionUniqueName", "uniqueName: 'synthetic-policy'", StringComparison.Ordinal)
                     .Replace("uniqueName: builtInPolicyDefinitionUniqueName", "uniqueName: 'synthetic-policy'", StringComparison.Ordinal)
-                    .Replace("version: policyVersion", "version: '1.0.0'", StringComparison.Ordinal);
+                    .Replace("version: '${customDefinition.uniqueName}/${policyVersion}'",
+                        "version: 'synthetic-policy/1.0.0'", StringComparison.Ordinal)
+                    .Replace("version: '${builtinDefinition.uniqueName}/${policyVersion}'",
+                        "version: 'synthetic-policy/1.0.0'", StringComparison.Ordinal);
+            }
+            else if (identity == "params")
+            {
+                source = source
+                    .Replace("version: '${customDefinition.uniqueName}/${policyVersion}'",
+                        "version: '${policyDefinitionUniqueName}/${policyVersion}'", StringComparison.Ordinal)
+                    .Replace("version: '${builtinDefinition.uniqueName}/${policyVersion}'",
+                        "version: '${builtInPolicyDefinitionUniqueName}/${policyVersion}'", StringComparison.Ordinal);
             }
             var result = Compile(stem, source);
             AssertSuccess(result);
             using var template = JsonDocument.Parse(File.ReadAllText(result.Template, Encoding.UTF8));
             AssertImport(template.RootElement, "beta");
-            if (literal)
+            if (identity == "literal")
             {
                 template.RootElement.TryGetProperty("parameters", out _).Should().BeFalse();
             }
@@ -108,59 +117,53 @@ namespace Microsoft.Graph.Bicep.Types.UnitTests
                 resource.GetProperty("existing").GetBoolean().Should().BeTrue();
                 resource.GetProperty("type").GetString().Should().Be($"Microsoft.Graph/{family}/previousVersions@beta");
                 var properties = resource.GetProperty("properties");
-                properties.EnumerateObject().Should().HaveCount(2);
-                properties.GetProperty("parent").GetString().Should().Be($"[reference('{parentSymbol}')]",
-                    "stock Bicep reads the whole parent; ARM evaluation must not be replaced with identifier projection");
-                properties.GetProperty("version").GetString().Should().Be(literal ? "1.0.0" : "[parameters('policyVersion')]");
-                resource.GetProperty("dependsOn").EnumerateArray().Should().Contain(value => value.GetString() == parentSymbol);
+                properties.EnumerateObject().Should().HaveCount(1);
+                properties.TryGetProperty("parent", out _).Should().BeFalse();
+                var parameter = symbol == "custom" ? "policyDefinitionUniqueName" : "builtInPolicyDefinitionUniqueName";
+                var expectedVersion = identity switch
+                {
+                    "literal" => "synthetic-policy/1.0.0",
+                    "params" => $"[format('{{0}}/{{1}}', parameters('{parameter}'), parameters('policyVersion'))]",
+                    _ => $"[format('{{0}}/{{1}}', reference('{parentSymbol}').uniqueName, parameters('policyVersion'))]",
+                };
+                properties.GetProperty("version").GetString().Should().Be(expectedVersion);
+                var hasDependencies = resource.TryGetProperty("dependsOn", out var dependencies);
+                hasDependencies.Should().Be(identity == "reference",
+                    "resource references imply a dependency; nesting alone does not order independent existing reads");
+                if (hasDependencies)
+                {
+                    dependencies.EnumerateArray().Should().Contain(value => value.GetString() == parentSymbol);
+                }
                 AssertReadOutput(template.RootElement, $"{symbol}Policy", childSymbol, "policy");
                 AssertNoDeepInsert(template.RootElement, $"Microsoft.Graph/{family}@beta", "previousVersions");
             }
         }
 
         [DataTestMethod]
-        [DataRow("resourcePolicyDefinitions", "resourcePolicyBuiltInDefinitions")]
-        [DataRow("resourcePolicyBuiltInDefinitions", "resourcePolicyDefinitions")]
-        [DataRow("resourcePolicyDefinitions", "applications")]
-        public void PreviousVersions_StructurallyCompatibleParent_DoesNotEnforceSourceFamily(string family, string parentFamily)
-        {
-            AssertSuccess(CompilePreviousVersion(family, $"structural-{parentFamily}", Identifiers, parentFamily: parentFamily));
-        }
-
-        [DataTestMethod]
         [DataRow("resourcePolicyDefinitions")]
         [DataRow("resourcePolicyBuiltInDefinitions")]
-        public void PreviousVersions_ParentCollection_PreservesIndexedReference(string family)
+        public void PreviousVersions_Collection_PreservesFullyQualifiedReference(string family)
         {
             var source = "extension './beta/graph.tgz'\nparam policyNames array = ['synthetic-policy']\n" +
                 $"resource definitions 'Microsoft.Graph/{family}@beta' existing = [for policyName in policyNames: {{ uniqueName: policyName }}]\n" +
                 $"resource previous 'Microsoft.Graph/{family}/previousVersions@beta' existing = [for (policyName, i) in policyNames: {{\n" +
-                " parent: definitions[i]\n version: '1.0.0'\n}]\noutput policies array = [for (policyName, i) in policyNames: previous[i].policy]\n";
+                " version: '${definitions[i].uniqueName}/1.0.0'\n}]\noutput policies array = [for (policyName, i) in policyNames: previous[i].policy]\n";
             var result = Compile($"erp-{family}-loop", source);
             AssertSuccess(result);
             using var template = JsonDocument.Parse(File.ReadAllText(result.Template, Encoding.UTF8));
             var previous = template.RootElement.GetProperty("resources").GetProperty("previous");
-            previous.GetProperty("properties").GetProperty("parent").GetString().Should()
-                .Be("[reference(format('definitions[{0}]', copyIndex()))]");
+            previous.GetProperty("properties").GetProperty("version").GetString().Should()
+                .Be("[format('{0}/1.0.0', reference(format('definitions[{0}]', copyIndex())).uniqueName)]");
+            previous.GetProperty("properties").TryGetProperty("parent", out _).Should().BeFalse();
             previous.GetProperty("dependsOn").EnumerateArray().Should()
                 .Contain(value => value.GetString() == "[format('definitions[{0}]', copyIndex())]");
         }
 
         [DataTestMethod]
-        [DataRow("resourcePolicyDefinitions", "missing-both", "", "BCP035", "parent")]
-        [DataRow("resourcePolicyBuiltInDefinitions", "missing-both", "", "BCP035", "version")]
-        [DataRow("resourcePolicyDefinitions", "missing-parent", "version: '1.0.0'", "BCP035", "parent")]
-        [DataRow("resourcePolicyBuiltInDefinitions", "missing-parent", "version: '1.0.0'", "BCP035", "parent")]
-        [DataRow("resourcePolicyDefinitions", "missing-version", "parent: definition", "BCP035", "version")]
-        [DataRow("resourcePolicyBuiltInDefinitions", "missing-version", "parent: definition", "BCP035", "version")]
-        [DataRow("resourcePolicyDefinitions", "empty-parent", "parent: {}\n version: '1.0.0'", "BCP240", "parent")]
-        [DataRow("resourcePolicyBuiltInDefinitions", "empty-parent", "parent: {}\n version: '1.0.0'", "BCP240", "parent")]
-        [DataRow("resourcePolicyDefinitions", "string-parent", "parent: 'policy'\n version: '1.0.0'", "BCP036", "parent")]
-        [DataRow("resourcePolicyBuiltInDefinitions", "string-parent", "parent: 'policy'\n version: '1.0.0'", "BCP036", "parent")]
-        [DataRow("resourcePolicyDefinitions", "literal-parent", "parent: { uniqueName: 'synthetic-policy' }\n version: '1.0.0'", "BCP240", "parent")]
-        [DataRow("resourcePolicyBuiltInDefinitions", "literal-parent", "parent: { uniqueName: 'synthetic-policy' }\n version: '1.0.0'", "BCP240", "parent")]
-        [DataRow("resourcePolicyDefinitions", "wrong-version", "parent: definition\n version: 42", "BCP036", "version")]
-        [DataRow("resourcePolicyBuiltInDefinitions", "wrong-version", "parent: definition\n version: 42", "BCP036", "version")]
+        [DataRow("resourcePolicyDefinitions", "missing-version", "", "BCP035", "version")]
+        [DataRow("resourcePolicyBuiltInDefinitions", "missing-version", "", "BCP035", "version")]
+        [DataRow("resourcePolicyDefinitions", "wrong-version", "version: 42", "BCP036", "version")]
+        [DataRow("resourcePolicyBuiltInDefinitions", "wrong-version", "version: 42", "BCP036", "version")]
         public void PreviousVersions_InvalidIdentity_ReportsTypeDiagnostic(
             string family, string scenario, string properties, string diagnostic, string property)
         {
@@ -172,29 +175,53 @@ namespace Microsoft.Graph.Bicep.Types.UnitTests
         [DataTestMethod]
         [DataRow("resourcePolicyDefinitions")]
         [DataRow("resourcePolicyBuiltInDefinitions")]
-        public void PreviousVersions_NestedWithoutExplicitParent_ReportsMissingParent(string family)
+        public void PreviousVersions_NestedWithoutVersion_ReportsMissingVersion(string family)
         {
             var source = "extension './beta/graph.tgz'\n" +
                 $"resource definition 'Microsoft.Graph/{family}@beta' existing = {{\n uniqueName: 'synthetic-policy'\n" +
-                " resource previous 'previousVersions@beta' existing = { version: '1.0.0' }\n}\n" +
+                " resource previous 'previousVersions@beta' existing = {}\n}\n" +
                 "output policy string = definition::previous.policy\n";
-            var result = Compile($"erp-{family}-nested-missing-parent", source);
-            result.Diagnostics.Should().Contain("BCP035").And.Contain("parent");
+            var result = Compile($"erp-{family}-nested-missing-version", source);
+            result.Diagnostics.Should().Contain("BCP035").And.Contain("version");
             AssertKnownType(result.Diagnostics);
         }
 
         [DataTestMethod]
-        [DataRow("resourcePolicyDefinitions")]
-        [DataRow("resourcePolicyBuiltInDefinitions")]
-        public void PreviousVersions_ResourceParentShape_RequiresRuntimeValidation(string family)
+        [DataRow("resourcePolicyDefinitions", false)]
+        [DataRow("resourcePolicyBuiltInDefinitions", false)]
+        [DataRow("resourcePolicyDefinitions", true)]
+        [DataRow("resourcePolicyBuiltInDefinitions", true)]
+        public void PreviousVersions_ParentProperty_IsRejected(string family, bool nested)
         {
             var source = "extension './beta/graph.tgz'\n" +
-                "resource definition 'Microsoft.Graph/servicePrincipals@beta' existing = { appId: '00000000-0000-0000-0000-000000000001' }\n" +
-                $"resource previous 'Microsoft.Graph/{family}/previousVersions@beta' existing = {{\n {Identifiers}\n}}\n" +
-                "output policy string = previous.policy\n";
-            // Stock Bicep's resource-reference handling does not enforce the object's
-            // required uniqueName on a referenced resource. The provider must validate it.
-            AssertSuccess(Compile($"erp-{family}-parent-without-uniqueName", source));
+                $"resource definition 'Microsoft.Graph/{family}@beta' existing = {{\n uniqueName: 'synthetic-policy'\n";
+            if (!nested) source += "}\n";
+            var type = nested ? "previousVersions@beta" : $"Microsoft.Graph/{family}/previousVersions@beta";
+            source += $"resource previous '{type}' existing = {{\n {Identifiers}\n parent: definition\n}}\n";
+            if (nested) source += "}\n";
+            source += $"output policy string = {(nested ? "definition::previous" : "previous")}.policy\n";
+            var result = Compile($"erp-{family}-{(nested ? "nested" : "explicit")}-unsupported-parent", source);
+            result.Diagnostics.Should().Contain("BCP037").And.Contain("\"parent\"");
+            AssertKnownType(result.Diagnostics);
+        }
+
+        [DataTestMethod]
+        [DataRow("resourcePolicyDefinitions", "1.0.0")]
+        [DataRow("resourcePolicyBuiltInDefinitions", "1.0.0")]
+        [DataRow("resourcePolicyDefinitions", "")]
+        [DataRow("resourcePolicyBuiltInDefinitions", "")]
+        [DataRow("resourcePolicyDefinitions", "/1.0.0")]
+        [DataRow("resourcePolicyBuiltInDefinitions", "/1.0.0")]
+        [DataRow("resourcePolicyDefinitions", "synthetic-policy/")]
+        [DataRow("resourcePolicyBuiltInDefinitions", "synthetic-policy/")]
+        [DataRow("resourcePolicyDefinitions", "synthetic-policy/1.0.0/extra")]
+        [DataRow("resourcePolicyBuiltInDefinitions", "synthetic-policy/1.0.0/extra")]
+        public void PreviousVersions_MalformedIdentifier_ReportsFormatDiagnostic(string family, string version)
+        {
+            var result = CompilePreviousVersion(family, $"malformed-{Convert.ToHexString(Encoding.UTF8.GetBytes(version))}",
+                $"version: '{version}'");
+            result.Diagnostics.Should().Contain("BCP416");
+            AssertKnownType(result.Diagnostics);
         }
 
         [DataTestMethod]
@@ -347,10 +374,10 @@ namespace Microsoft.Graph.Bicep.Types.UnitTests
             => diagnostics.Should().NotContain("BCP081").And.NotContain("BCP029");
 
         private static (int ExitCode, string Diagnostics, string Template) CompilePreviousVersion(
-            string family, string scenario, string properties, bool existing = true, string? parentFamily = null)
+            string family, string scenario, string properties, bool existing = true)
         {
             var source = "extension './beta/graph.tgz'\n" +
-                $"resource definition 'Microsoft.Graph/{parentFamily ?? family}@beta' existing = {{ uniqueName: 'synthetic-policy' }}\n" +
+                $"resource definition 'Microsoft.Graph/{family}@beta' existing = {{ uniqueName: 'synthetic-policy' }}\n" +
                 $"resource previous 'Microsoft.Graph/{family}/previousVersions@beta' {(existing ? "existing" : "")} = {{\n {properties}\n}}\n" +
                 "output policy string = previous.policy\n";
             return Compile($"erp-{family}-{scenario}", source);

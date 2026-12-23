@@ -171,15 +171,10 @@
         {
           "type": "object",
           "properties": {
-            "parent": {
-              "$ref": "#/definitions/microsoft.graph.resourcePolicyDefinitionParent",
-              "description": "Explicit parent object containing uniqueName. A resource symbol reads the whole parent at deployment time; the provider returns only its uniqueName identity.",
-              "readOnly": true,
-              "x-ms-graph-key": true
-            },
             "version": {
               "type": "string",
-              "description": "The natural Graph version key conforming to semantic versioning. This remains the leaf version on readback, without a parent prefix.",
+              "description": "The fully qualified previous-version identifier '<parentUniqueName>/<version>'. Required in both nested and standalone declarations; the parent property is not supported.",
+              "pattern": "^[^/\\\\?#\\s]+/[^/\\\\?#\\s]+$",
               "readOnly": true,
               "x-ms-graph-key": true,
               "x-constant-key": true
@@ -202,23 +197,10 @@
             }
           },
           "required": [
-            "parent",
             "version"
           ],
           "x-ms-graph-resource": true
         }
-      ]
-    },
-    "microsoft.graph.resourcePolicyDefinitionParent": {
-      "type": "object",
-      "properties": {
-        "uniqueName": {
-          "type": "string",
-          "description": "The unique name of the containing policy definition."
-        }
-      },
-      "required": [
-        "uniqueName"
       ]
     },
     "microsoft.graph.resourcePolicyAssignment": {

@@ -3075,19 +3075,12 @@
         "flags": 10,
         "description": "The resource api version"
       },
-      "parent": {
+      "version": {
         "type": {
           "$ref": "#/144"
         },
-        "flags": 17,
-        "description": "Explicit parent object containing uniqueName. A resource symbol reads the whole parent at deployment time; the provider returns only its uniqueName identity."
-      },
-      "version": {
-        "type": {
-          "$ref": "#/0"
-        },
         "flags": 25,
-        "description": "The natural Graph version key conforming to semantic versioning. This remains the leaf version on readback, without a parent prefix."
+        "description": "The fully qualified previous-version identifier '<parentUniqueName>/<version>'. Required in both nested and standalone declarations; the parent property is not supported."
       },
       "policy": {
         "type": {
@@ -3120,17 +3113,8 @@
     }
   },
   {
-    "$type": "ObjectType",
-    "name": "MicrosoftGraphResourcePolicyDefinitionParent",
-    "properties": {
-      "uniqueName": {
-        "type": {
-          "$ref": "#/0"
-        },
-        "flags": 1,
-        "description": "The unique name of the containing policy definition."
-      }
-    }
+    "$type": "StringType",
+    "pattern": "^[^/\\\\?#\\s]+/[^/\\\\?#\\s]+$"
   },
   {
     "$type": "ResourceType",
@@ -3281,19 +3265,12 @@
         "flags": 10,
         "description": "The resource api version"
       },
-      "parent": {
+      "version": {
         "type": {
           "$ref": "#/144"
         },
-        "flags": 17,
-        "description": "Explicit parent object containing uniqueName. A resource symbol reads the whole parent at deployment time; the provider returns only its uniqueName identity."
-      },
-      "version": {
-        "type": {
-          "$ref": "#/0"
-        },
         "flags": 25,
-        "description": "The natural Graph version key conforming to semantic versioning. This remains the leaf version on readback, without a parent prefix."
+        "description": "The fully qualified previous-version identifier '<parentUniqueName>/<version>'. Required in both nested and standalone declarations; the parent property is not supported."
       },
       "policy": {
         "type": {

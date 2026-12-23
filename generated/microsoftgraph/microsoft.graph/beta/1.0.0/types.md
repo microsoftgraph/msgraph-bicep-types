@@ -173,10 +173,9 @@
 * **id**: string (ReadOnly): The unique identifier for an entity. Read-only.
 * **lastModifiedDateTime**: string (ReadOnly): Policy last modified date-time. Read-only.
 * **paramsSchema**: any (ReadOnly): Read-only JSON-schema subset that assignment params are validated against. Read-only.
-* **parent**: [MicrosoftGraphResourcePolicyDefinitionParent](#microsoftgraphresourcepolicydefinitionparent) (Required, Identifier): Explicit parent object containing uniqueName. A resource symbol reads the whole parent at deployment time; the provider returns only its uniqueName identity.
 * **policy**: string (ReadOnly): Stringified version of the Rego policy for this version. Read-only.
 * **type**: 'Microsoft.Graph/resourcePolicyBuiltInDefinitions/previousVersions' (ReadOnly, DeployTimeConstant): The resource type
-* **version**: string (Required, DeployTimeConstant, Identifier): The natural Graph version key conforming to semantic versioning. This remains the leaf version on readback, without a parent prefix.
+* **version**: string {pattern: "^[^/\\?#\s]+/[^/\\?#\s]+$"} (Required, DeployTimeConstant, Identifier): The fully qualified previous-version identifier '<parentUniqueName>/<version>'. Required in both nested and standalone declarations; the parent property is not supported.
 
 ## Resource Microsoft.Graph/resourcePolicyConfiguration@beta
 * **Valid Scope(s)**: Unknown
@@ -212,10 +211,9 @@
 * **id**: string (ReadOnly): The unique identifier for an entity. Read-only.
 * **lastModifiedDateTime**: string (ReadOnly): Policy last modified date-time. Read-only.
 * **paramsSchema**: any (ReadOnly): Read-only JSON-schema subset that assignment params are validated against. Read-only.
-* **parent**: [MicrosoftGraphResourcePolicyDefinitionParent](#microsoftgraphresourcepolicydefinitionparent) (Required, Identifier): Explicit parent object containing uniqueName. A resource symbol reads the whole parent at deployment time; the provider returns only its uniqueName identity.
 * **policy**: string (ReadOnly): Stringified version of the Rego policy for this version. Read-only.
 * **type**: 'Microsoft.Graph/resourcePolicyDefinitions/previousVersions' (ReadOnly, DeployTimeConstant): The resource type
-* **version**: string (Required, DeployTimeConstant, Identifier): The natural Graph version key conforming to semantic versioning. This remains the leaf version on readback, without a parent prefix.
+* **version**: string {pattern: "^[^/\\?#\s]+/[^/\\?#\s]+$"} (Required, DeployTimeConstant, Identifier): The fully qualified previous-version identifier '<parentUniqueName>/<version>'. Required in both nested and standalone declarations; the parent property is not supported.
 
 ## Resource Microsoft.Graph/resourcePolicyFederatedIdentityCredentialSubject@beta (ReadOnly)
 * **Valid Scope(s)**: Unknown
@@ -464,10 +462,6 @@
 ### Properties
 * **id**: string {minLength: 36, maxLength: 36, pattern: "^[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$"}: The unique identifier of an app role or delegated permission exposed by the resource application. For delegated permissions, this should match the id property of one of the delegated permissions in the oauth2PermissionScopes collection of the resource application's service principal. For app roles (application permissions), this should match the id property of an app role in the appRoles collection of the resource application's service principal.
 * **type**: string: Specifies whether the id property references a delegated permission or an app role (application permission). The possible values are: Scope (for delegated permissions) or Role (for app roles).
-
-## MicrosoftGraphResourcePolicyDefinitionParent
-### Properties
-* **uniqueName**: string (Required): The unique name of the containing policy definition.
 
 ## MicrosoftGraphResourcePolicyRule
 ### Properties

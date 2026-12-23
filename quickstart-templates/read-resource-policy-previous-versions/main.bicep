@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-// Requires provider support for explicit object-parent identity; see README.md.
+// Use the full parent/child identifier and no parent property; see README.md.
 extension 'br:mcr.microsoft.com/bicep/extensions/microsoftgraph/beta:1.0.0'
 
 param policyDefinitionUniqueName string = 'synthetic-policy'
@@ -17,13 +17,11 @@ resource builtinDefinition 'Microsoft.Graph/resourcePolicyBuiltInDefinitions@bet
 }
 
 resource custom 'Microsoft.Graph/resourcePolicyDefinitions/previousVersions@beta' existing = {
-  parent: customDefinition
-  version: policyVersion
+  version: '${customDefinition.uniqueName}/${policyVersion}'
 }
 
 resource builtin 'Microsoft.Graph/resourcePolicyBuiltInDefinitions/previousVersions@beta' existing = {
-  parent: builtinDefinition
-  version: policyVersion
+  version: '${builtinDefinition.uniqueName}/${policyVersion}'
 }
 
 output customVersion string = custom.version

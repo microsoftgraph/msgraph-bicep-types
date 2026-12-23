@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-// Explicit parent is required even for nested declarations; see README.md.
+// Nested declarations still require the full parent/child identifier; see README.md.
 extension 'br:mcr.microsoft.com/bicep/extensions/microsoftgraph/beta:1.0.0'
 
 param policyDefinitionUniqueName string = 'synthetic-policy'
@@ -12,8 +12,7 @@ resource customDefinition 'Microsoft.Graph/resourcePolicyDefinitions@beta' exist
   uniqueName: policyDefinitionUniqueName
 
   resource custom 'previousVersions@beta' existing = {
-    parent: customDefinition
-    version: policyVersion
+    version: '${customDefinition.uniqueName}/${policyVersion}'
   }
 }
 
@@ -21,8 +20,7 @@ resource builtinDefinition 'Microsoft.Graph/resourcePolicyBuiltInDefinitions@bet
   uniqueName: builtInPolicyDefinitionUniqueName
 
   resource builtin 'previousVersions@beta' existing = {
-    parent: builtinDefinition
-    version: policyVersion
+    version: '${builtinDefinition.uniqueName}/${policyVersion}'
   }
 }
 
