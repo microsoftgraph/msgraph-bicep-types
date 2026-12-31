@@ -3075,19 +3075,12 @@
         "flags": 10,
         "description": "The resource api version"
       },
-      "name": {
-        "type": {
-          "$ref": "#/0"
-        },
-        "flags": 25,
-        "description": "The name used for Bicep resource identification, of the form '{policyDefinitionUniqueName}/{version}'."
-      },
       "version": {
         "type": {
-          "$ref": "#/0"
+          "$ref": "#/144"
         },
-        "flags": 2,
-        "description": "User-supplied but immutable version conforming to semantic versioning. Read-only."
+        "flags": 25,
+        "description": "The fully qualified previous-version identifier '<parentUniqueName>/<version>'. Required in both nested and standalone declarations; the parent property is not supported."
       },
       "policy": {
         "type": {
@@ -3120,6 +3113,10 @@
     }
   },
   {
+    "$type": "StringType",
+    "pattern": "^[^/\\\\?#\\s]+/[^/\\\\?#\\s]+$"
+  },
+  {
     "$type": "ResourceType",
     "name": "Microsoft.Graph/resourcePolicyDefinitions/previousVersions@beta",
     "scopeType": 0,
@@ -3142,14 +3139,14 @@
     "properties": {
       "type": {
         "type": {
-          "$ref": "#/145"
+          "$ref": "#/146"
         },
         "flags": 10,
         "description": "The resource type"
       },
       "apiVersion": {
         "type": {
-          "$ref": "#/146"
+          "$ref": "#/147"
         },
         "flags": 10,
         "description": "The resource api version"
@@ -3238,7 +3235,79 @@
     "name": "Microsoft.Graph/resourcePolicyBuiltInDefinitions@beta",
     "scopeType": 0,
     "body": {
-      "$ref": "#/147"
+      "$ref": "#/148"
+    },
+    "flags": 1
+  },
+  {
+    "$type": "StringLiteralType",
+    "value": "Microsoft.Graph/resourcePolicyBuiltInDefinitions/previousVersions"
+  },
+  {
+    "$type": "StringLiteralType",
+    "value": "beta"
+  },
+  {
+    "$type": "ObjectType",
+    "name": "Microsoft.Graph/resourcePolicyBuiltInDefinitions/previousVersions",
+    "properties": {
+      "type": {
+        "type": {
+          "$ref": "#/150"
+        },
+        "flags": 10,
+        "description": "The resource type"
+      },
+      "apiVersion": {
+        "type": {
+          "$ref": "#/151"
+        },
+        "flags": 10,
+        "description": "The resource api version"
+      },
+      "version": {
+        "type": {
+          "$ref": "#/144"
+        },
+        "flags": 25,
+        "description": "The fully qualified previous-version identifier '<parentUniqueName>/<version>'. Required in both nested and standalone declarations; the parent property is not supported."
+      },
+      "policy": {
+        "type": {
+          "$ref": "#/0"
+        },
+        "flags": 2,
+        "description": "Stringified version of the Rego policy for this version. Read-only."
+      },
+      "lastModifiedDateTime": {
+        "type": {
+          "$ref": "#/0"
+        },
+        "flags": 2,
+        "description": "Policy last modified date-time. Read-only."
+      },
+      "paramsSchema": {
+        "type": {
+          "$ref": "#/4"
+        },
+        "flags": 2,
+        "description": "Read-only JSON-schema subset that assignment params are validated against. Read-only."
+      },
+      "id": {
+        "type": {
+          "$ref": "#/0"
+        },
+        "flags": 2,
+        "description": "The unique identifier for an entity. Read-only."
+      }
+    }
+  },
+  {
+    "$type": "ResourceType",
+    "name": "Microsoft.Graph/resourcePolicyBuiltInDefinitions/previousVersions@beta",
+    "scopeType": 0,
+    "body": {
+      "$ref": "#/152"
     },
     "flags": 1
   },

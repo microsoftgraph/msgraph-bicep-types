@@ -21,6 +21,9 @@
 ### microsoft.graph/resourcepolicybuiltindefinitions
 * **Link**: [beta](types.md#resource-microsoftgraphresourcepolicybuiltindefinitionsbeta)
 
+### microsoft.graph/resourcepolicybuiltindefinitions/previousversions
+* **Link**: [beta](types.md#resource-microsoftgraphresourcepolicybuiltindefinitionspreviousversionsbeta)
+
 ### microsoft.graph/resourcepolicyconfiguration
 * **Link**: [beta](types.md#resource-microsoftgraphresourcepolicyconfigurationbeta)
 

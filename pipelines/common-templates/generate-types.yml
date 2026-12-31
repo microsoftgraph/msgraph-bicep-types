@@ -63,3 +63,10 @@ steps:
       command: "custom"
       workingDir: "$(GeneratorWorkingdir)"
       customCommand: "run generate -- --specs-dir ../../swagger/ --single-path microsoftgraph"
+
+  - task: NPM@1
+    displayName: "Generate stable Bicep Files"
+    inputs:
+      command: "custom"
+      workingDir: "$(GeneratorWorkingdir)"
+      customCommand: "run generate -- --specs-dir ../../swagger/ --single-path microsoftgraph --extension-version 1.0.0"

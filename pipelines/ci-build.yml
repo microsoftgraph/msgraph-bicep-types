@@ -39,4 +39,11 @@ jobs:
 
       - template: ./common-templates/generate-types.yml
 
+      - task: DotNetCoreCLI@2
+        displayName: Test all generated types and Bicep compilation
+        inputs:
+          command: test
+          projects: src/Microsoft.Graph.Bicep.Types.UnitTests/Microsoft.Graph.Bicep.Types.UnitTests.csproj
+          arguments: "--configuration $(BuildConfiguration)"
+
       - template: ./common-templates/security-post-checks.yml

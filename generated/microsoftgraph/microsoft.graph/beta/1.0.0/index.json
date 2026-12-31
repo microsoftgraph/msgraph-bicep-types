@@ -34,10 +34,13 @@
       "$ref": "types.json#/140"
     },
     "Microsoft.Graph/resourcePolicyDefinitions/previousVersions@beta": {
-      "$ref": "types.json#/144"
+      "$ref": "types.json#/145"
     },
     "Microsoft.Graph/resourcePolicyBuiltInDefinitions@beta": {
-      "$ref": "types.json#/148"
+      "$ref": "types.json#/149"
+    },
+    "Microsoft.Graph/resourcePolicyBuiltInDefinitions/previousVersions@beta": {
+      "$ref": "types.json#/153"
     }
   },
   "resourceFunctions": {},
@@ -46,7 +49,7 @@
     "version": "1.0.0",
     "isSingleton": false,
     "configurationType": {
-      "$ref": "types.json#/149"
+      "$ref": "types.json#/154"
     }
   }
 }

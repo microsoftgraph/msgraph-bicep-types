@@ -15,6 +15,10 @@
 
   <ItemGroup>
     <ProjectReference Include="../Microsoft.Graph.Bicep.Types/Microsoft.Graph.Bicep.Types.csproj" />
+    <None Include="../../quickstart-templates/read-resource-policy-previous-versions/main.bicep"
+          Link="Fixtures/previousVersions.bicep" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../quickstart-templates/read-resource-policy-previous-versions/nested.bicep"
+          Link="Fixtures/previousVersions-nested.bicep" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
